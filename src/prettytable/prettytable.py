@@ -2586,8 +2586,10 @@ class PrettyTable:
         separated by the line_break character. All formatting options available
         in get_string() can be used via kwargs."""
         pages: list[str] = []
-        kwargs["start"] = kwargs.get("start", 0)
-        true_end = kwargs.get("end", self.rowcount)
+        kwargs["start"] = kwargs.get("start", self._start)
+        true_end = kwargs.get("end", self._end)
+        if true_end is None:
+            true_end = self.rowcount
         while True:
             kwargs["end"] = min(kwargs["start"] + page_length, true_end)
             pages.append(self.get_string(**kwargs))
