@@ -3,8 +3,7 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
-      time: "03:00"
+      interval: quarterly
     groups:
       actions:
         patterns:
@@ -19,8 +18,7 @@ updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
-      interval: monthly
-      time: "03:00"
+      interval: quarterly
     groups:
       pip:
         patterns:
