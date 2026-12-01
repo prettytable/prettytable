@@ -1374,6 +1374,92 @@ def test_paginate(city_data: PrettyTable) -> None:
     assert "\n" in paginated
 
 
+def test_paginate_start_end() -> None:
+    table = PrettyTable(["value"])
+    table.add_rows([[v] for v in range(6)])
+    table.start = 1
+    table.end = 4
+
+    assert table.paginate(page_length=2) == (
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   1   |\n"
+        "|   2   |\n"
+        "+-------+\f"
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   3   |\n"
+        "+-------+"
+    )
+
+
+def test_paginate_start_end_partial_and_override() -> None:
+    table = PrettyTable(["value"], start=2)
+    table.add_rows([[v] for v in range(5)])
+
+    # Only start set: paginates from start to rowcount
+    assert table.paginate(page_length=2) == (
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   2   |\n"
+        "|   3   |\n"
+        "+-------+\f"
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   4   |\n"
+        "+-------+"
+    )
+
+    # Only end set via attribute
+    table.start = 0
+    table.end = 3
+    assert table.paginate(page_length=2) == (
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   0   |\n"
+        "|   1   |\n"
+        "+-------+\f"
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   2   |\n"
+        "+-------+"
+    )
+
+    # Keyword arguments override table attributes
+    assert table.paginate(page_length=2, start=1, end=5) == (
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   1   |\n"
+        "|   2   |\n"
+        "+-------+\f"
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   3   |\n"
+        "|   4   |\n"
+        "+-------+"
+    )
+
+    # end beyond rowcount does not emit extra empty pages
+    table.start = 3
+    table.end = 10
+    assert table.paginate(page_length=2) == (
+        "+-------+\n"
+        "| value |\n"
+        "+-------+\n"
+        "|   3   |\n"
+        "|   4   |\n"
+        "+-------+"
+    )
+
+
 def test_autoindex(city_data: PrettyTable) -> None:
     """Testing that a table with a custom index row is
     equal to the one produced by the function
