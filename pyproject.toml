@@ -37,8 +37,9 @@ optional-dependencies.tests = [
   "pytest-cov",
   "pytest-lazy-fixtures",
 ]
+urls."Issue tracker" = "https://github.com/prettytable/prettytable/issues"
 urls.Changelog = "https://github.com/prettytable/prettytable/releases"
-urls.Funding = "https://tidelift.com/subscription/pkg/pypi-prettytable?utm_source=pypi-prettytable&utm_medium=pypi"
+urls.Funding = "https://github.com/sponsors/hugovk"
 urls.Homepage = "https://github.com/prettytable/prettytable"
 urls.Source = "https://github.com/prettytable/prettytable"
 
