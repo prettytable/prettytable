@@ -1374,6 +1374,20 @@ def test_paginate(city_data: PrettyTable) -> None:
     assert "\n" in paginated
 
 
+def test_paginate_uses_table_start_and_end() -> None:
+    table = PrettyTable(["value"])
+    table.add_rows([[value] for value in range(6)])
+    table.start = 1
+    table.end = 4
+
+    pages = table.paginate(page_length=2).split("\f")
+
+    assert pages == [
+        table.get_string(start=1, end=3),
+        table.get_string(start=3, end=4),
+    ]
+
+
 def test_autoindex(city_data: PrettyTable) -> None:
     """Testing that a table with a custom index row is
     equal to the one produced by the function
