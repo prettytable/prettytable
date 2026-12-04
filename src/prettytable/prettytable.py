@@ -2101,18 +2101,17 @@ class PrettyTable:
 
         per_col_padding = sum(self._get_padding_widths(options))
         # Are we exceeding max_table_width?
-        if self._max_table_width:
+        max_table_width = options["max_table_width"]
+        if max_table_width:
             table_width = self._compute_table_width(options)
-            if table_width > self._max_table_width:
+            if table_width > max_table_width:
                 # Shrink widths in proportion
                 markup_chars = per_col_padding * len(widths) + len(widths) - 1
-                scale = (self._max_table_width - markup_chars) / (
-                    table_width - markup_chars
-                )
+                scale = (max_table_width - markup_chars) / (table_width - markup_chars)
                 self._widths = [max(1, int(w * scale)) for w in widths]
 
         # Are we under min_table_width or title width?
-        if self._min_table_width or options["title"]:
+        if options["min_table_width"] or options["title"]:
             if options["title"]:
                 title_width = (
                     max(_str_block_width(line) for line in options["title"].split("\n"))
@@ -2122,7 +2121,7 @@ class PrettyTable:
                     title_width += 2
             else:
                 title_width = 0
-            min_table_width = self.min_table_width or 0
+            min_table_width = options["min_table_width"] or 0
             min_width = max(title_width, min_table_width)
             if options["border"]:
                 borders = len(widths) + 1

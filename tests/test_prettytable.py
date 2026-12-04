@@ -1713,6 +1713,25 @@ class TestWidth:
 +----+
 """.strip()
 
+    @pytest.mark.parametrize(
+        "option, value", [("max_table_width", 20), ("min_table_width", 50)]
+    )
+    def test_table_width_options_passed_to_get_string(
+        self, option: str, value: int
+    ) -> None:
+        table = PrettyTable(["Field 1", "Field 2"])
+        table.add_row(["Lorem ipsum dolor sit amet", 0])
+        default = table.get_string()
+
+        expected = table.copy()
+        setattr(expected, option, value)
+        assert expected.get_string() != default
+        assert table.get_string(**{option: value}) == expected.get_string()
+
+        # A per-call value overrides the table's own setting
+        setattr(table, option, value)
+        assert table.get_string(**{option: 0}) == default
+
     def test_max_table_width_wide(self) -> None:
         table = PrettyTable()
         table.max_table_width = 52
