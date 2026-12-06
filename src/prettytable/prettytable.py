@@ -183,6 +183,25 @@ class ObservableDict(dict[str, Any]):
         for key, value in dict(*args, **kwargs).items():
             self[key] = value
 
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Return a deep copy without triggering the callback.
+
+        The default deepcopy sets the callback before restoring the items, so
+        each item would trigger the callback on a table that is only partly
+        copied.
+
+        Arguments:
+            memo: The memo dictionary passed by copy.deepcopy
+        """
+        import copy
+
+        new = type(self)()
+        memo[id(self)] = new
+        for key, value in self.items():
+            dict.__setitem__(new, copy.deepcopy(key, memo), copy.deepcopy(value, memo))
+        new.callback = copy.deepcopy(self.callback, memo)
+        return new
+
 
 @lru_cache
 def _get_size(text: str) -> tuple[int, int]:
@@ -2495,7 +2514,7 @@ class PrettyTable:
             value = "\n".join(lines)
             row[index] = value
 
-        row_height = max(_get_size(c)[1] for c in row)
+        row_height = max(c.count("\n") for c in row) + 1
 
         bits: list[list[str]] = []
         lpad, rpad = self._get_padding_widths(options)
@@ -3207,8 +3226,7 @@ def _make_table_handler():
             for row in self.rows:
                 if len(row[0]) < self.max_row_width:
                     appends = self.max_row_width - len(row[0])
-                    for i in range(1, appends):
-                        row[0].append("-")
+                    row[0].extend(["-"] * appends)
 
                 if row[1]:
                     self.make_fields_unique(row[0])
