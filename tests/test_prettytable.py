@@ -5,7 +5,7 @@ import importlib
 import sqlite3
 from collections.abc import Generator
 from math import e, pi, sqrt
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 
 import pytest
 from pytest_lazy_fixtures import lf
@@ -19,6 +19,20 @@ from prettytable import (
     VRuleStyle,
     from_db_cursor,
 )
+
+
+@pytest.mark.parametrize("hidden", ["a\nb\nc", "abcdefghijklmnop"])
+@pytest.mark.parametrize("valign", ["t", "m", "b"])
+def test_hidden_columns_do_not_increase_row_height(
+    hidden: str, valign: Literal["t", "m", "b"]
+) -> None:
+    table = PrettyTable(["shown", "hidden"])
+    table.add_row(["x", hidden])
+    table.max_width["hidden"] = 2
+    table.valign = valign
+    expected = PrettyTable(["shown"])
+    expected.add_row(["x"])
+    assert table.get_string(fields=["shown"]) == expected.get_string()
 
 
 def test_version() -> None:
