@@ -2436,7 +2436,6 @@ class PrettyTable:
                 )
             bits.append("\n")
 
-
         for line_bits in header_bits:
             if options["border"]:
                 if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
