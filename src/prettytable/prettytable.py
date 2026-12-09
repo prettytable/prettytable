@@ -88,8 +88,8 @@ if TYPE_CHECKING:
         bottom_left_junction_char: str
         align: dict[str, AlignType]
         valign: dict[str, VAlignType]
-        min_width: int | dict[str, int] | None
-        max_width: int | dict[str, int] | None
+        min_width: dict[str, int]
+        max_width: dict[str, int]
         none_format: str | dict[str, str | None] | None
         escape_header: bool
         escape_data: bool
@@ -1707,11 +1707,23 @@ class PrettyTable:
     def _get_options(self, kwargs: Mapping[str, Any]) -> OptionsType:
         options: dict[str, Any] = {}
         for option in self._options:
-            if option in kwargs:
-                self._validate_option(option, kwargs[option])
-                options[option] = kwargs[option]
-            else:
+            if option not in kwargs:
                 options[option] = getattr(self, option)
+                continue
+            value = kwargs[option]
+            if option in ("min_width", "max_width"):
+                if isinstance(value, dict):
+                    for width in value.values():
+                        self._validate_option(option, width)
+                    value = {**getattr(self, option), **value} if value else {}
+                elif value is None:
+                    value = {}
+                else:
+                    self._validate_option(option, value)
+                    value = dict.fromkeys(self._field_names, value)
+            else:
+                self._validate_option(option, value)
+            options[option] = value
         return cast("OptionsType", options)
 
     ##############################
@@ -2079,15 +2091,15 @@ class PrettyTable:
                     and (none_val := self.none_format.get(fieldname)) is not None
                 ):
                     value = none_val
-                if fieldname in self.max_width:
+                if fieldname in options["max_width"]:
                     widths[index] = max(
                         widths[index],
-                        min(_get_size(value)[0], self.max_width[fieldname]),
+                        min(_get_size(value)[0], options["max_width"][fieldname]),
                     )
                 else:
                     widths[index] = max(widths[index], _get_size(value)[0])
-                if fieldname in self.min_width:
-                    widths[index] = max(widths[index], self.min_width[fieldname])
+                if fieldname in options["min_width"]:
+                    widths[index] = max(widths[index], options["min_width"][fieldname])
 
                 if self._style == TableStyle.MARKDOWN:
                     # Markdown needs at least one hyphen in the divider
