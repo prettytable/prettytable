@@ -583,12 +583,20 @@ class PrettyTable:
         if option == "field_names":
             self._validate_field_names(val)
         elif option == "none_format":
-            self._validate_none_format(val)
+            if isinstance(val, dict):
+                for fval in val.values():
+                    self._validate_none_format(fval)
+            else:
+                self._validate_none_format(val)
+        elif option in ("max_width", "min_width"):
+            if isinstance(val, dict):
+                for fval in val.values():
+                    self._validate_nonnegative_int(option, fval)
+            elif val is not None:
+                self._validate_nonnegative_int(option, val)
         elif option in (
             "start",
             "end",
-            "max_width",
-            "min_width",
             "min_table_width",
             "max_table_width",
             "padding_width",
@@ -624,12 +632,23 @@ class PrettyTable:
         elif option == "header_style":
             self._validate_header_style(val)
         elif option == "int_format":
-            self._validate_int_format(option, val)
+            if isinstance(val, dict):
+                for fval in val.values():
+                    self._validate_int_format(option, fval)
+            elif val is not None:
+                self._validate_int_format(option, val)
         elif option == "float_format":
-            self._validate_float_format(option, val)
+            if isinstance(val, dict):
+                for fval in val.values():
+                    self._validate_float_format(option, fval)
+            elif val is not None:
+                self._validate_float_format(option, val)
         elif option == "custom_format":
-            for k, formatter in val.items():
-                self._validate_function(f"{option}.{k}", formatter)
+            if isinstance(val, dict):
+                for k, formatter in val.items():
+                    self._validate_function(f"{option}.{k}", formatter)
+            elif val is not None:
+                self._validate_function(option, val)
         elif option in (
             "vertical_char",
             "horizontal_char",
@@ -1709,9 +1728,59 @@ class PrettyTable:
         for option in self._options:
             if option in kwargs:
                 self._validate_option(option, kwargs[option])
-                options[option] = kwargs[option]
+                val = kwargs[option]
+                if option in ("none_format", "int_format", "float_format"):
+                    if isinstance(val, str):
+                        options[option] = dict.fromkeys(self._field_names, val)
+                    elif isinstance(val, dict):
+                        options[option] = dict(val)
+                    else:
+                        options[option] = {}
+                elif option == "custom_format":
+                    if callable(val):
+                        options[option] = dict.fromkeys(self._field_names, val)
+                    elif isinstance(val, dict):
+                        options[option] = dict(val)
+                    else:
+                        options[option] = {}
+                elif option in ("max_width", "min_width"):
+                    if isinstance(val, dict):
+                        options[option] = dict(val)
+                    elif val is not None:
+                        options[option] = dict.fromkeys(self._field_names, val)
+                    else:
+                        options[option] = {}
+                else:
+                    options[option] = val
             else:
-                options[option] = getattr(self, option)
+                val = getattr(self, option)
+                if option in (
+                    "none_format",
+                    "int_format",
+                    "float_format",
+                    "custom_format",
+                    "max_width",
+                    "min_width",
+                ):
+                    options[option] = dict(val)
+                else:
+                    options[option] = val
+
+        # Mirror property setter precedence between custom_format and format options
+        if "custom_format" in kwargs:
+            for field in options["custom_format"]:
+                if "int_format" not in kwargs:
+                    options["int_format"].pop(field, None)
+                if "float_format" not in kwargs:
+                    options["float_format"].pop(field, None)
+                if "none_format" not in kwargs:
+                    options["none_format"].pop(field, None)
+        if "custom_format" not in kwargs:
+            for fmt_opt in ("int_format", "float_format", "none_format"):
+                if fmt_opt in kwargs:
+                    for field in options[fmt_opt]:
+                        options["custom_format"].pop(field, None)
+
         return cast("OptionsType", options)
 
     ##############################
@@ -2029,13 +2098,34 @@ class PrettyTable:
     # MISC PRIVATE METHODS       #
     ##############################
 
-    def _format_value(self, field: str, value: Any) -> str:
-        if isinstance(value, int) and field in self._int_format:
-            return (f"%{self._int_format[field]}d") % value
-        elif isinstance(value, float) and field in self._float_format:
-            return (f"%{self._float_format[field]}f") % value
+    def _format_value(
+        self, field: str, value: Any, options: OptionsType | None = None
+    ) -> str:
+        int_format = options["int_format"] if options is not None else self._int_format
+        float_format = (
+            options["float_format"] if options is not None else self._float_format
+        )
+        custom_format = (
+            options["custom_format"] if options is not None else self._custom_format
+        )
+        if (
+            isinstance(value, int)
+            and isinstance(int_format, dict)
+            and field in int_format
+        ):
+            return (f"%{int_format[field]}d") % value
+        elif (
+            isinstance(value, float)
+            and isinstance(float_format, dict)
+            and field in float_format
+        ):
+            return (f"%{float_format[field]}f") % value
 
-        formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+        formatter = (
+            custom_format.get(field, (lambda f, v: str(v)))
+            if isinstance(custom_format, dict)
+            else (lambda f, v: str(v))
+        )
         # PrettyTable is unaware of a terminal's tabstops, and it does not know at
         # what specific location of the screen it will be displayed, so it also cannot
         # calculate tabstop positions or width: A '\t' character is variable-width,
@@ -2071,23 +2161,27 @@ class PrettyTable:
         else:
             widths = len(self.field_names) * [0]
 
+        none_format = options["none_format"]
+        max_width = options["max_width"]
+        min_width_opt = options["min_width"]
         for row in rows:
             for index, value in enumerate(row):
                 fieldname = self.field_names[index]
                 if (
                     value == "None"
-                    and (none_val := self.none_format.get(fieldname)) is not None
+                    and isinstance(none_format, dict)
+                    and (none_val := none_format.get(fieldname)) is not None
                 ):
                     value = none_val
-                if fieldname in self.max_width:
+                if isinstance(max_width, dict) and fieldname in max_width:
                     widths[index] = max(
                         widths[index],
-                        min(_get_size(value)[0], self.max_width[fieldname]),
+                        min(_get_size(value)[0], max_width[fieldname]),
                     )
                 else:
                     widths[index] = max(widths[index], _get_size(value)[0])
-                if fieldname in self.min_width:
-                    widths[index] = max(widths[index], self.min_width[fieldname])
+                if isinstance(min_width_opt, dict) and fieldname in min_width_opt:
+                    widths[index] = max(widths[index], min_width_opt[fieldname])
 
                 if self._style == TableStyle.MARKDOWN:
                     # Markdown needs at least one hyphen in the divider
@@ -2101,18 +2195,17 @@ class PrettyTable:
 
         per_col_padding = sum(self._get_padding_widths(options))
         # Are we exceeding max_table_width?
-        if self._max_table_width:
+        max_table_width = options["max_table_width"]
+        if max_table_width:
             table_width = self._compute_table_width(options)
-            if table_width > self._max_table_width:
+            if table_width > max_table_width:
                 # Shrink widths in proportion
                 markup_chars = per_col_padding * len(widths) + len(widths) - 1
-                scale = (self._max_table_width - markup_chars) / (
-                    table_width - markup_chars
-                )
+                scale = (max_table_width - markup_chars) / (table_width - markup_chars)
                 self._widths = [max(1, int(w * scale)) for w in widths]
 
         # Are we under min_table_width or title width?
-        if self._min_table_width or options["title"]:
+        if options["min_table_width"] or options["title"]:
             if options["title"]:
                 title_width = (
                     max(_str_block_width(line) for line in options["title"].split("\n"))
@@ -2122,7 +2215,7 @@ class PrettyTable:
                     title_width += 2
             else:
                 title_width = 0
-            min_table_width = self.min_table_width or 0
+            min_table_width = options["min_table_width"] or 0
             min_width = max(title_width, min_table_width)
             if options["border"]:
                 borders = len(widths) + 1
@@ -2202,14 +2295,18 @@ class PrettyTable:
 
         return dividers
 
-    def _format_row(self, row: RowType) -> list[str]:
+    def _format_row(
+        self, row: RowType, options: OptionsType | None = None
+    ) -> list[str]:
         return [
-            self._format_value(field, value)
+            self._format_value(field, value, options)
             for (field, value) in zip(self._field_names, row)
         ]
 
-    def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
-        return [self._format_row(row) for row in rows]
+    def _format_rows(
+        self, rows: list[RowType], options: OptionsType | None = None
+    ) -> list[list[str]]:
+        return [self._format_row(row, options) for row in rows]
 
     ##############################
     # PLAIN TEXT STRING METHODS  #
@@ -2280,7 +2377,7 @@ class PrettyTable:
         dividers = self._get_dividers(options)
 
         # Turn all data in all rows into Unicode, formatted as desired
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, options)
 
         # Compute column widths
         self._compute_widths(formatted_rows, options)
@@ -2495,7 +2592,8 @@ class PrettyTable:
             for line in lines:
                 if (
                     line == "None"
-                    and (none_val := self.none_format.get(field)) is not None
+                    and isinstance(options["none_format"], dict)
+                    and (none_val := options["none_format"].get(field)) is not None
                 ):
                     line = none_val
                 if _str_block_width(line) > width:
@@ -2626,7 +2724,7 @@ class PrettyTable:
             else:
                 csv_writer.writerow(self._field_names)
 
-        rows = self._format_rows(self._get_rows(options))
+        rows = self._format_rows(self._get_rows(options), options)
         if options["fields"]:
             rows = [
                 [d for f, d in zip(self._field_names, row) if f in options["fields"]]
@@ -2771,7 +2869,7 @@ class PrettyTable:
         # Data
         lines.append("    <tbody>")
         rows = self._get_rows(options)
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, options)
         for row in formatted_rows:
             lines.append("        <tr>")
             for field, datum in zip(self._field_names, row):
@@ -2861,7 +2959,7 @@ class PrettyTable:
         # Data
         lines.append("    <tbody>")
         rows = self._get_rows(options)
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, options)
         aligns: list[str] = [
             {"l": "left", "r": "right", "c": "center"}[self._align[field]]
             for field in self._field_names
@@ -2952,7 +3050,7 @@ class PrettyTable:
 
         # Data
         rows = self._get_rows(options)
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, options)
         for row in formatted_rows:
             wanted_data = [
                 d for f, d in zip(self._field_names, row) if f in wanted_fields
@@ -3008,7 +3106,7 @@ class PrettyTable:
 
         # Data
         rows = self._get_rows(options)
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, options)
         for row in formatted_rows:
             wanted_data = [
                 d for f, d in zip(self._field_names, row) if f in wanted_fields
@@ -3071,7 +3169,7 @@ class PrettyTable:
                 lines.append(f"! {header_line}")
 
         rows = self._get_rows(options)
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, options)
         for row in formatted_rows:
             lines.append("|-")
             if fields_option is None:
