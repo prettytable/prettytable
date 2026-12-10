@@ -2153,3 +2153,53 @@ class TestDeprecations:
             from prettytable import TableHandler
 
             TableHandler()
+
+
+class TestPerCallFormatAndWidthOptions:
+    """Per-call format and width kwargs on get_string()/get_html_string()."""
+
+    @pytest.mark.parametrize(
+        ("option", "value"),
+        [
+            ("float_format", ".2"),
+            ("float_format", {"f": ".1"}),
+            ("int_format", "04"),
+            ("int_format", {"i": "05"}),
+            ("none_format", "N/A"),
+            ("none_format", {"n": "-"}),
+            ("custom_format", lambda f, v: f"<{v}>"),
+            ("custom_format", {"i": lambda f, v: f"#{v}"}),
+            ("max_width", 3),
+            ("max_width", {"s": 2}),
+            ("min_width", 10),
+            ("min_width", {"s": 12}),
+            ("max_table_width", 20),
+            ("min_table_width", 50),
+        ],
+    )
+    def test_get_string_per_call_matches_attribute(
+        self, option: str, value: Any
+    ) -> None:
+        rows = [["abcdef", 42, 1.23456, None]]
+        fields = ["s", "i", "f", "n"]
+
+        t_kw = PrettyTable(field_names=fields)
+        t_kw.add_rows(rows)
+        baseline = t_kw.get_string()
+
+        t_attr = PrettyTable(field_names=fields)
+        t_attr.add_rows(rows)
+        setattr(t_attr, option, value)
+
+        assert t_kw.get_string(**{option: value}) == t_attr.get_string()
+        assert t_kw.get_string() == baseline
+
+    def test_get_html_string_per_call_format(self) -> None:
+        t = PrettyTable(field_names=["a", "b"])
+        t.add_rows([[1.23456, 7]])
+
+        html = t.get_html_string(float_format=".2", int_format="03")
+        assert "1.23" in html
+        assert "1.23456" not in html
+        assert "007" in html
+        assert "1.23456" in t.get_html_string()
