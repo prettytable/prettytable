@@ -421,6 +421,16 @@ class TestOptionOverride:
     def test_header(self, city_data: PrettyTable) -> None:
         assert city_data.get_string() != city_data.get_string(header=False)
 
+    @pytest.mark.parametrize("vrules", [VRuleStyle.ALL, VRuleStyle.FRAME])
+    def test_vertical_char(self, vrules: VRuleStyle) -> None:
+        table = PrettyTable(["A", "B"])
+        table.add_row(["1\n2", "3"])
+
+        default = table.get_string(vrules=vrules)
+        rendered = table.get_string(vrules=vrules, vertical_char="!")
+        assert rendered == default.replace("|", "!")
+        assert table.get_string(vrules=vrules) == default
+
     def test_hrules_all(self, city_data: PrettyTable) -> None:
         assert city_data.get_string() != city_data.get_string(hrules=HRuleStyle.ALL)
 
