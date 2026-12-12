@@ -3231,13 +3231,13 @@ def _make_table_handler():
             return table
 
         def make_fields_unique(self, fields: list[str]) -> None:
-            """
-            iterates over the row and make each field unique
-            """
-            for i in range(len(fields)):
-                for j in range(i + 1, len(fields)):
-                    if fields[i] == fields[j]:
-                        fields[j] += "'"
+            """Append apostrophes until each field name is unique."""
+            seen: set[str] = set()
+            for i, field in enumerate(fields):
+                while field in seen:
+                    field += "'"
+                fields[i] = field
+                seen.add(field)
 
     return _TableHandler
 
