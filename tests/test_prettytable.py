@@ -427,6 +427,17 @@ class TestOptionOverride:
     def test_hrules_none(self, city_data: PrettyTable) -> None:
         assert city_data.get_string() != city_data.get_string(hrules=HRuleStyle.NONE)
 
+    @pytest.mark.parametrize(
+        "vrules, expected",
+        [(VRuleStyle.ALL, "! 1 ! 2 !"), (VRuleStyle.FRAME, "! 1   2 !")],
+    )
+    def test_vertical_char(self, vrules: VRuleStyle, expected: str) -> None:
+        table = PrettyTable(["A", "B"], header=False, hrules=HRuleStyle.NONE)
+        table.add_row([1, 2])
+
+        assert table.get_string(vertical_char="!", vrules=vrules) == expected
+        assert table.get_string() == "| 1 | 2 |"
+
 
 class TestOptionAttribute:
     """Make sure all options which have an attribute interface work as they should.
