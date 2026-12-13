@@ -271,8 +271,8 @@ gives:
 ```
 
 `start` and `end` take non-negative, zero-based row indices. The row at `start` is
-included, but the row at `end` is excluded. For example, to print the 2nd, 3rd and
-4th rows:
+included, but the row at `end` is excluded. For example, to print the 2nd, 3rd and 4th
+rows:
 
 ```python
 print(table.get_string(start=1, end=4))
@@ -290,8 +290,8 @@ prints:
 +-----------+------+------------+-----------------+
 ```
 
-To count from the end, slice the table itself. For example, `print(table[-1:])`
-prints the last row, whereas `table.get_string(start=-1)` raises `ValueError`.
+To count from the end, slice the table itself. For example, `print(table[-1:])` prints
+the last row, whereas `table.get_string(start=-1)` raises `ValueError`.
 
 #### Filtering your table
 
