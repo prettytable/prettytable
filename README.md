@@ -270,10 +270,9 @@ gives:
 +-----------+------------+
 ```
 
-The `start` and `end` arguments take the index of the first and last row to print
-respectively. Note that the indexing works like Python list slicing - to print the 2nd,
-3rd and 4th rows of the table, set `start` to 1 (the first row is row 0, so the second
-is row 1) and set `end` to 4 (the index of the 4th row, plus 1):
+`start` and `end` take non-negative, zero-based row indices. The row at `start` is
+included, but the row at `end` is excluded. For example, to print the 2nd, 3rd and
+4th rows:
 
 ```python
 print(table.get_string(start=1, end=4))
@@ -290,6 +289,9 @@ prints:
 | Hobart    | 1357 |     205556 | 619.5           |
 +-----------+------+------------+-----------------+
 ```
+
+To count from the end, slice the table itself. For example, `print(table[-1:])`
+prints the last row, whereas `table.get_string(start=-1)` raises `ValueError`.
 
 #### Filtering your table
 
