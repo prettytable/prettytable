@@ -886,11 +886,16 @@ class TestEmptyTable:
             print_empty=False
         )
 
-    def test_interaction_with_border(self) -> None:
-        table = PrettyTable()
-        table.field_names = CITY_DATA_HEADER
+    def test_borderless_header(self) -> None:
+        table = PrettyTable(["Name", "Value"])
+        result = table.get_string(border=False, print_empty=True, header=True)
+        assert result.split() == ["Name", "Value"]
 
-        assert table.get_string(border=False, print_empty=True) == ""
+    def test_borderless_hidden_header(self) -> None:
+        table = PrettyTable(["Name"], border=False)
+        assert table.get_string(print_empty=True, header=False) == ""
+        assert table.get_string(print_empty=False, header=True) == ""
+        assert PrettyTable(border=False).get_string() == ""
 
 
 class TestSlicing:
