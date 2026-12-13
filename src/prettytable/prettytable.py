@@ -2588,6 +2588,12 @@ class PrettyTable:
         pages: list[str] = []
         kwargs["start"] = kwargs.get("start", 0)
         true_end = kwargs.get("end", self.rowcount)
+        # Match _get_rows: legacy mode slices before applying the filter.
+        if true_end > kwargs["start"] + page_length and not kwargs.get(
+            "oldsortslice", self.oldsortslice
+        ):
+            row_filter = kwargs.get("row_filter", self.row_filter)
+            true_end = min(true_end, sum(1 for row in self._rows if row_filter(row)))
         while True:
             kwargs["end"] = min(kwargs["start"] + page_length, true_end)
             pages.append(self.get_string(**kwargs))
