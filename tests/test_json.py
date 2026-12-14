@@ -72,3 +72,19 @@ class TestJSONConstructor:
         json_string = city_data.get_json_string()
         new_table = from_json(json_string)
         assert new_table.get_string() == city_data.get_string()
+
+    def test_headerless_json_and_back(self) -> None:
+        table = PrettyTable(["name", "id"])
+        table.add_rows([["first", 1], ["second", 2]])
+
+        result = from_json(table.get_json_string(header=False, sort_keys=False))
+
+        assert result.field_names == table.field_names
+        assert result.rows == table.rows
+
+    def test_empty_headerless_json(self) -> None:
+        table = PrettyTable(["name"])
+        result = from_json(table.get_json_string(header=False))
+
+        assert result.field_names == []
+        assert result.rows == []

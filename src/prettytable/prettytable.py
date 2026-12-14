@@ -3156,8 +3156,16 @@ def from_json(json_string: str | bytes, **kwargs) -> PrettyTable:
 
     table = PrettyTable(**kwargs)
     objects = json.loads(json_string)
-    table.field_names = objects[0]
-    for obj in objects[1:]:
+    if objects == []:
+        return table
+
+    if isinstance(objects[0], dict):
+        table.field_names = list(objects[0])
+    else:
+        table.field_names = objects[0]
+        objects = objects[1:]
+
+    for obj in objects:
         row = [obj[key] for key in table.field_names]
         table.add_row(row)
     return table
