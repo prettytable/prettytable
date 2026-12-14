@@ -1301,6 +1301,20 @@ class TestBreakLine:
 
 
 class TestFromDB:
+    def test_mapping_rows(
+        self, db_cursor: sqlite3.Cursor, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            db_cursor,
+            "row_factory",
+            lambda cur, row: {"score": row[1], "model": row[0]},
+        )
+        db_cursor.execute("SELECT 'a' AS model, 1 AS score UNION ALL SELECT 'b', NULL")
+        table = from_db_cursor(db_cursor)
+        assert table is not None
+        assert table.field_names == ["model", "score"]
+        assert table.rows == [["a", 1], ["b", None]]
+
     @pytest.mark.usefixtures("init_db")
     def test_non_select_cursor(self, db_cursor: sqlite3.Cursor) -> None:
         db_cursor.execute(f"INSERT INTO cities VALUES {tuple(CITY_DATA[0])}")
