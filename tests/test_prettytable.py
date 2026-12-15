@@ -76,7 +76,7 @@ class TestNoneOption:
         table = PrettyTable(
             ["Field 1", "Field 2", "Field 3", "Field 4"], none_format="N/A"
         )
-        table.add_row(["value 1", None, "None", ""])
+        table.add_row(["value 1", None, None, ""])
         assert table.get_string().strip() == """
 +---------+---------+---------+---------+
 | Field 1 | Field 2 | Field 3 | Field 4 |
@@ -1228,6 +1228,23 @@ class TestColumnFormattingfromDict:
 +-----------+------+------------+-----------------+
 |    None   | None |    None    |       N/A       |
 +-----------+------+------------+-----------------+
+""".strip()
+
+    def test_none_format_keeps_literal_none_text(self) -> None:
+        table = PrettyTable(["Value"], none_format="missing")
+        table.add_rows([[None], ["None"], ["a\nNone"]])
+        lines = table.get_string(header=False, border=False).splitlines()
+        assert [line.strip() for line in lines] == ["missing", "None", "a", "None"]
+
+    def test_none_format_width_ignores_literal_none_text(self) -> None:
+        table = PrettyTable(["Value"], none_format="x")
+        table.add_row(["None"])
+        assert table.get_string() == """
++-------+
+| Value |
++-------+
+|  None |
++-------+
 """.strip()
 
 
