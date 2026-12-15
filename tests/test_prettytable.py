@@ -754,6 +754,17 @@ class TestBasic:
 +---------+---------+---------+
 """.strip()
 
+    def test_uppercase_header_expands_column(self) -> None:
+        table = PrettyTable(["Straße"], header_style="upper")
+        table.add_row(["A"])
+        assert table.get_string() == """
++---------+
+| STRASSE |
++---------+
+|    A    |
++---------+
+""".strip()
+
     def test_header_style_upper_setter(self) -> None:
         table = PrettyTable()
         table.header_style = "upper"
