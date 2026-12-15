@@ -2065,9 +2065,22 @@ class PrettyTable:
                 table_width += self._widths[index] + per_col_padding + 1
         return table_width
 
+    def _style_header(self, field: str) -> str:
+        if self._header_style == "cap":
+            return field.capitalize()
+        if self._header_style == "title":
+            return field.title()
+        if self._header_style == "upper":
+            return field.upper()
+        if self._header_style == "lower":
+            return field.lower()
+        return field
+
     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
         if options["header"] and options["use_header_width"]:
-            widths = [_get_size(field)[0] for field in self._field_names]
+            widths = [
+                _get_size(self._style_header(field))[0] for field in self._field_names
+            ]
         else:
             widths = len(self.field_names) * [0]
 
@@ -2436,16 +2449,7 @@ class PrettyTable:
         for field, width in zip(self._field_names, self._widths):
             if options["fields"] and field not in options["fields"]:
                 continue
-            if self._header_style == "cap":
-                fieldname = field.capitalize()
-            elif self._header_style == "title":
-                fieldname = field.title()
-            elif self._header_style == "upper":
-                fieldname = field.upper()
-            elif self._header_style == "lower":
-                fieldname = field.lower()
-            else:
-                fieldname = field
+            fieldname = self._style_header(field)
             if _str_block_width(fieldname) > width:
                 fieldname = fieldname[:width]
             bits.append(
