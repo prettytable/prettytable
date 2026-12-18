@@ -6,6 +6,17 @@ from prettytable import HRuleStyle, PrettyTable, from_html, from_html_one
 
 
 class TestHtmlConstructor:
+    @pytest.mark.parametrize("xhtml", [False, True])
+    @pytest.mark.parametrize("formatted", [False, True])
+    def test_html_line_breaks_round_trip(self, xhtml: bool, formatted: bool) -> None:
+        table = PrettyTable(["First\nLast", "Literal"])
+        table.add_row(["one\n\ntwo", "<br>"])
+
+        restored = from_html_one(table.get_html_string(xhtml=xhtml, format=formatted))
+
+        assert restored.field_names == table.field_names
+        assert restored.rows == table.rows
+
     def test_html_and_back(self, city_data: PrettyTable) -> None:
         html_string = city_data.get_html_string()
         new_table = from_html(html_string)[0]
