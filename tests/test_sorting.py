@@ -22,7 +22,9 @@ class TestSorting:
 
         table.field_names = names
 
-        assert table.get_string() == table.get_string(sortby=names[1])
+        output = table.get_string()
+        assert output.index("banana") < output.index("apple")
+        assert output == table.get_string(sortby=names[1])
         assert table.sortby == names[1]
 
     def test_reverse_sort(self, city_data: PrettyTable) -> None:
