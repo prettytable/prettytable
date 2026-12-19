@@ -444,7 +444,7 @@ class PrettyTable:
         else:
             self._preserve_internal_border = False
         self._hrules = kwargs["hrules"] or HRuleStyle.FRAME
-        self._vrules = kwargs["vrules"] or VRuleStyle.ALL
+        self._vrules = VRuleStyle.ALL if kwargs["vrules"] is None else kwargs["vrules"]
 
         self._sortby = kwargs["sortby"] or None
         if kwargs["reversesort"] in (True, False):

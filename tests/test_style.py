@@ -131,6 +131,18 @@ class TestPositionalJunctions:
             "═══════════════════════════════════════════════════".strip()
         )
 
+    def test_vrules_frame_in_constructor(self) -> None:
+        table = PrettyTable(["A", "B"], vrules=VRuleStyle.FRAME)
+        table.add_row([1, 2])
+
+        assert table.get_string().splitlines() == [
+            "+-------+",
+            "| A   B |",
+            "+-------+",
+            "| 1   2 |",
+            "+-------+",
+        ]
+
     def test_vrules_frame_with_title(self, city_data: PrettyTable) -> None:
         city_data.set_style(TableStyle.DOUBLE_BORDER)
         city_data.vrules = VRuleStyle.FRAME
