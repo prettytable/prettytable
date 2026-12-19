@@ -1972,6 +1972,8 @@ class PrettyTable:
 
         col_index = self._field_names.index(fieldname)
         del self._field_names[col_index]
+        if self._sortby == fieldname:
+            self._sortby = None
         for row in self._rows:
             del row[col_index]
 

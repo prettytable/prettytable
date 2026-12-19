@@ -239,6 +239,28 @@ class TestBuildEquivalence:
 
 
 class TestDelete:
+
+    def test_delete_sort_column_restores_insertion_order(self) -> None:
+        table = PrettyTable(["Name", "Rank"])
+        table.add_rows([["Bob", 2], ["Alice", 1]])
+        table.sortby = "Rank"
+        assert table.get_csv_string().splitlines()[1] == "Alice,1"
+
+        table.del_column("Rank")
+
+        assert table.get_csv_string().splitlines() == ["Name", "Bob", "Alice"]
+        assert table.sortby is None
+        assert "Rank" not in table.get_string()
+
+    def test_delete_other_column_keeps_sort_order(self) -> None:
+        table = PrettyTable(["Name", "Rank"])
+        table.add_rows([["Bob", 2], ["Alice", 1]])
+        table.sortby = "Rank"
+
+        table.del_column("Name")
+
+        assert table.get_csv_string().splitlines() == ["Rank", "1", "2"]
+
     def test_delete_column(self, col_prettytable: PrettyTable) -> None:
         col_prettytable.del_column("Area")
 
