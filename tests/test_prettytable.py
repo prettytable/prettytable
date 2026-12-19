@@ -1604,6 +1604,45 @@ class TestBreakOnHyphens:
 
 
 class TestWidth:
+    def test_wrap_long_header_at_max_width(self) -> None:
+        table = PrettyTable(["ID", "first last"])
+        table.max_width = 5
+        table.align = "l"
+        table.add_row([1, "Ada"])
+        assert table.get_string() == (
+            "+----+-------+\n"
+            "| ID | first |\n"
+            "|    | last  |\n"
+            "+----+-------+\n"
+            "| 1  | Ada   |\n"
+            "+----+-------+"
+        )
+        assert table.get_string(fields=["ID"]).splitlines() == [
+            "+----+",
+            "| ID |",
+            "+----+",
+            "| 1  |",
+            "+----+",
+        ]
+
+    def test_wrap_wide_header_at_column_max_width(self) -> None:
+        table = PrettyTable(["城市名称", "count"])
+        table.max_width = {"城市名称": 4}
+        table.add_row(["北京", 2])
+        assert table.get_string().splitlines()[1:3] == [
+            "| 城市 | count |",
+            "| 名称 |       |",
+        ]
+        table.max_width = {"城市名称": 1}
+        assert table.get_string().splitlines()[1] == "| 城 | count |"
+
+    def test_markdown_header_stays_on_one_line(self) -> None:
+        table = PrettyTable(["first last"])
+        table.set_style(TableStyle.MARKDOWN)
+        table.max_width = 5
+        table.add_row(["Ada"])
+        assert table.get_string().splitlines()[0] == "| first last |"
+
     colored = "\033[31mC\033[32mO\033[31mL\033[32mO\033[31mR\033[32mE\033[31mD\033[0m"
 
     def test_color(self) -> None:

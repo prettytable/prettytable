@@ -2068,6 +2068,14 @@ class PrettyTable:
     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
         if options["header"] and options["use_header_width"]:
             widths = [_get_size(field)[0] for field in self._field_names]
+            # Markdown needs a single header line above its delimiter row.
+            if self._style != TableStyle.MARKDOWN and self.max_width:
+                for index, field in enumerate(self._field_names):
+                    if limit := self.max_width.get(field):
+                        # A double-width character cannot fit in a single cell.
+                        if limit == 1 and any(_str_block_width(c) > 1 for c in field):
+                            limit = 2
+                        widths[index] = min(widths[index], limit)
         else:
             widths = len(self.field_names) * [0]
 
@@ -2406,7 +2414,10 @@ class PrettyTable:
         return "\n".join(lines)
 
     def _stringify_header(self, options: OptionsType) -> str:
+        import wcwidth
+
         bits: list[str] = []
+        left = ""
         lpad, rpad = self._get_padding_widths(options)
         if options["border"]:
             if options["hrules"] in (HRuleStyle.ALL, HRuleStyle.FRAME):
@@ -2424,15 +2435,17 @@ class PrettyTable:
                     )
                 bits.append("\n")
             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
-                bits.append(options["vertical_char"])
+                left = options["vertical_char"]
             else:
-                bits.append(" ")
+                left = " "
         # For tables with no data or field names
         if not self._field_names:
             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
                 bits.append(options["vertical_char"])
             else:
                 bits.append(" ")
+        columns: list[tuple[str, int, list[str]]] = []
+        height = 1
         for field, width in zip(self._field_names, self._widths):
             if options["fields"] and field not in options["fields"]:
                 continue
@@ -2446,29 +2459,45 @@ class PrettyTable:
                 fieldname = field.lower()
             else:
                 fieldname = field
-            if _str_block_width(fieldname) > width:
-                fieldname = fieldname[:width]
-            bits.append(
-                " " * lpad
-                + self._justify(fieldname, width, self._align[field])
-                + " " * rpad
-            )
-            if options["border"] or options["preserve_internal_border"]:
-                if options["vrules"] == VRuleStyle.ALL:
-                    bits.append(options["vertical_char"])
-                else:
-                    bits.append(" ")
+            limit = self.max_width.get(field)
+            field_width = _str_block_width(fieldname)
+            if (
+                options["use_header_width"]
+                and self._style != TableStyle.MARKDOWN
+                and limit
+                and field_width > limit
+                and 0 < width < field_width
+            ):
+                lines = wcwidth.wrap(
+                    fieldname, width, break_on_hyphens=options["break_on_hyphens"]
+                )
+                height = max(height, len(lines))
+            else:
+                if field_width > width:
+                    fieldname = fieldname[:width]
+                lines = [fieldname]
+            columns.append((field, width, lines))
 
-        # If only preserve_internal_border is true, then we just appended
-        # a vertical character at the end when we wanted a space
-        if not options["border"] and options["preserve_internal_border"]:
-            bits.pop()
-            bits.append(" ")
-        # If vrules is FRAME, then we just appended a space at the end
-        # of the last field, when we really want a vertical character
-        if options["border"] and options["vrules"] == VRuleStyle.FRAME:
-            bits.pop()
-            bits.append(options["vertical_char"])
+        for y in range(height):
+            if y:
+                bits.append("\n")
+            bits.append(left)
+            for field, width, lines in columns:
+                line = lines[y] if y < len(lines) else ""
+                bits.append(
+                    " " * lpad
+                    + self._justify(line, width, self._align[field])
+                    + " " * rpad
+                )
+                if options["border"] or options["preserve_internal_border"]:
+                    if options["vrules"] == VRuleStyle.ALL:
+                        bits.append(options["vertical_char"])
+                    else:
+                        bits.append(" ")
+            if not options["border"] and options["preserve_internal_border"]:
+                bits[-1] = " "
+            if options["border"] and options["vrules"] == VRuleStyle.FRAME:
+                bits[-1] = options["vertical_char"]
         if (options["border"] or options["preserve_internal_border"]) and options[
             "hrules"
         ] != HRuleStyle.NONE:
