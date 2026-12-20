@@ -1636,6 +1636,15 @@ class TestWidth:
         table.max_width = {"城市名称": 1}
         assert table.get_string().splitlines()[1] == "| 城 | count |"
 
+    @pytest.mark.parametrize(
+        ("header", "border"), [("\u2764", "+---+"), ("\u2764\ufe0f", "+----+")]
+    )
+    def test_header_grapheme_at_max_width_one(self, header: str, border: str) -> None:
+        table = PrettyTable([header])
+        table.max_width = 1
+        table.add_row(["x"])
+        assert table.get_string().splitlines()[:3] == [border, f"| {header} |", border]
+
     def test_markdown_header_stays_on_one_line(self) -> None:
         table = PrettyTable(["first last"])
         table.set_style(TableStyle.MARKDOWN)

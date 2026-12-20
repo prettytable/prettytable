@@ -2070,10 +2070,15 @@ class PrettyTable:
             widths = [_get_size(field)[0] for field in self._field_names]
             # Markdown needs a single header line above its delimiter row.
             if self._style != TableStyle.MARKDOWN and self.max_width:
+                import wcwidth
+
                 for index, field in enumerate(self._field_names):
                     if limit := self.max_width.get(field):
-                        # A double-width character cannot fit in a single cell.
-                        if limit == 1 and any(_str_block_width(c) > 1 for c in field):
+                        # A grapheme can be wider than any of its code points.
+                        if limit == 1 and any(
+                            _str_block_width(grapheme) > 1
+                            for grapheme in wcwidth.iter_graphemes(field)
+                        ):
                             limit = 2
                         widths[index] = min(widths[index], limit)
         else:
