@@ -437,6 +437,17 @@ Table Caption
         helper_table.set_style(style)
         assert helper_table.get_string().strip() == expected.strip()
 
+    @pytest.mark.parametrize("style", [TableStyle.DEFAULT, TableStyle.PLAIN_COLUMNS])
+    def test_switch_from_orgmode(
+        self, helper_table: PrettyTable, style: TableStyle
+    ) -> None:
+        helper_table.set_style(style)
+        expected = helper_table.get_string()
+
+        helper_table.set_style(TableStyle.ORGMODE)
+        helper_table.set_style(style)
+        assert helper_table.get_string() == expected
+
     @pytest.mark.parametrize(
         "style, expected",
         [
