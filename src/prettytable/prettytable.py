@@ -443,8 +443,12 @@ class PrettyTable:
             self._preserve_internal_border = kwargs["preserve_internal_border"]
         else:
             self._preserve_internal_border = False
-        self._hrules = kwargs["hrules"] if kwargs["hrules"] is not None else HRuleStyle.FRAME
-        self._vrules = kwargs["vrules"] if kwargs["vrules"] is not None else VRuleStyle.ALL
+        self._hrules = (
+            kwargs["hrules"] if kwargs["hrules"] is not None else HRuleStyle.FRAME
+        )
+        self._vrules = (
+            kwargs["vrules"] if kwargs["vrules"] is not None else VRuleStyle.ALL
+        )
 
         self._sortby = kwargs["sortby"] or None
         if kwargs["reversesort"] in (True, False):
