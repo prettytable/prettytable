@@ -444,15 +444,14 @@ each of the table's columns, in order, including a repeated instance of the data
 
 #### Adding sections to a table
 
-To put a divider above a row, call `table.add_divider()` just before adding
-that row. It marks the last row already in the table, so it has no effect
-on an empty table.
+To put a divider above a row, call `table.add_divider()` just before adding that row. It
+marks the last row already in the table, so it has no effect on an empty table.
 
-To put a divider below a row, pass `divider=True` to `add_row()`. With
-`add_rows()`, the divider goes below the last row in the group.
+To put a divider below a row, pass `divider=True` to `add_row()`. With `add_rows()`, the
+divider goes below the last row in the group.
 
-In this example, Brisbane has a divider both above and below it. Darwin
-and Hobart share a section.
+In this example, Brisbane has a divider both above and below it. Darwin and Hobart share
+a section.
 
 ```python
 from prettytable import PrettyTable
