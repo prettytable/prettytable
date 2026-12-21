@@ -518,6 +518,22 @@ class TestOptionAttribute:
  7 | value 7 |  value8 |  value9  
 """.strip()  # noqa: W291
 
+    def test_internal_border_preserved_multiline(self) -> None:
+        table = PrettyTable(
+            ["Field 1", "Field 2"], border=False, preserve_internal_border=True
+        )
+        table.add_row(["a\nb\nc", "d\ne"])
+        table.add_row(["f", "g"])
+
+        assert table.get_string().splitlines() == [
+            " Field 1 | Field 2  ",
+            "---------+---------",
+            "    a    |    d     ",
+            "    b    |    e     ",
+            "    c    |          ",
+            "    f    |    g     ",
+        ]
+
 
 @pytest.fixture(scope="module")
 def db_cursor() -> Generator[sqlite3.Cursor]:
