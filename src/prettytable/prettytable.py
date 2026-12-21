@@ -1873,7 +1873,10 @@ class PrettyTable:
         Arguments:
 
         row - row of data, should be a list with as many elements as the table
-        has fields"""
+        has fields
+
+        divider - add a divider below this row
+        """
 
         if self._field_names and len(row) != len(self._field_names):
             msg = (
@@ -1903,7 +1906,7 @@ class PrettyTable:
         del self._dividers[row_index]
 
     def add_divider(self) -> None:
-        """Add a divider to the table"""
+        """Add a divider below the last row. Do nothing if the table is empty."""
         if len(self._dividers) >= 1:
             self._dividers[-1] = True
 

@@ -444,11 +444,19 @@ each of the table's columns, in order, including a repeated instance of the data
 
 #### Adding sections to a table
 
-You can divide your table into different sections using the `add_divider` method or
-`divider` argument to `add_row()` or even to `add_rows()`. This will add a dividing line
-into the table under the row who has this field set. So we can set up a table like this:
+To put a divider above a row, call `table.add_divider()` just before adding
+that row. It marks the last row already in the table, so it has no effect
+on an empty table.
+
+To put a divider below a row, pass `divider=True` to `add_row()`. With
+`add_rows()`, the divider goes below the last row in the group.
+
+In this example, Brisbane has a divider both above and below it. Darwin
+and Hobart share a section.
 
 ```python
+from prettytable import PrettyTable
+
 table = PrettyTable()
 table.field_names = ["City name", "Area", "Population", "Annual Rainfall"]
 table.add_row(["Adelaide", 1295, 1158259, 600.5])
@@ -462,9 +470,8 @@ table.add_rows(
 table.add_row(["Melbourne", 1566, 3806092, 646.9])
 table.add_row(["Perth", 5386, 1554769, 869.4])
 table.add_row(["Sydney", 2058, 4336374, 1214.8])
+print(table)
 ```
-
-to get a table like this:
 
 ```
 +-----------+------+------------+-----------------+
