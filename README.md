@@ -438,9 +438,9 @@ to use for sorting purposes.
 
 If your table has n columns, each list will have n+1 elements. Each list corresponds to
 one row of the table. The first element will be whatever data is in the relevant row, in
-the column specified by the `sort_by` argument. The remaining n elements are the data in
+the column specified by the `sortby` argument. The remaining n elements are the data in
 each of the table's columns, in order, including a repeated instance of the data in the
-`sort_by` column.
+`sortby` column.
 
 #### Adding sections to a table
 
