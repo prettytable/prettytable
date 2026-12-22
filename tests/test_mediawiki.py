@@ -163,3 +163,26 @@ class TestMediaWikiConstructor:
             ValueError, match="Row length mismatch between header and body."
         ):
             from_mediawiki(wiki_text)
+
+    @pytest.mark.parametrize("header", ["! A !! B !! C", "! A\n! B !! C"])
+    def test_from_mediawiki_split_cells(self, header: str) -> None:
+        table = from_mediawiki(
+            f"{{|\n{header}\n|-\n| a\n| b || c\n|-\n| d || e\n|\n|}}"
+        )
+        assert table.field_names == ["A", "B", "C"]
+        assert table.rows == [["a", "b", "c"], ["d", "e", ""]]
+
+    def test_from_mediawiki_incomplete_rows(self) -> None:
+        with pytest.raises(ValueError, match="Row length mismatch"):
+            from_mediawiki("{|\n! A !! B\n|-\n| a\n|-\n| b\n|}")
+
+    def test_from_mediawiki_repeated_header(self) -> None:
+        table = from_mediawiki(
+            "{|\n! A !! B\n|-\n| a || b\n|-\n! A !! B\n|-\n| c || d\n|}"
+        )
+        assert table.field_names == ["A", "B"]
+        assert table.rows == [["a", "b"], ["c", "d"]]
+
+    def test_from_mediawiki_compact_rows(self) -> None:
+        table = from_mediawiki("{|\n! A !! B\n| a || b\n| c || d\n|}")
+        assert table.rows == [["a", "b"], ["c", "d"]]
