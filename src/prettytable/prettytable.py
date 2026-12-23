@@ -3127,7 +3127,8 @@ def from_csv(fp, field_names: Sequence[str] | None = None, **kwargs) -> PrettyTa
     else:
         dialect = csv.Sniffer().sniff(fp.read(1024))
         fp.seek(0)
-        reader = csv.reader(fp, dialect)
+        # The sniffer only reports doubled quotes that occur in its sample
+        reader = csv.reader(fp, dialect, doublequote=True)
 
     table = PrettyTable(**kwargs)
     if field_names:

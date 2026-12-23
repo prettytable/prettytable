@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib
+import io
 import sqlite3
 from collections.abc import Generator
 from math import e, pi, sqrt
@@ -17,6 +18,7 @@ from prettytable import (
     RowType,
     TableStyle,
     VRuleStyle,
+    from_csv,
     from_db_cursor,
 )
 
@@ -1308,6 +1310,18 @@ class TestFromDB:
 
 
 class TestCsvOutput:
+    @pytest.mark.parametrize("value", ['say "hi"', 'say "hi", ok'])
+    def test_csv_round_trip_quote_after_sniffer_sample(self, value: str) -> None:
+        table = PrettyTable(["name", "text"])
+        table.add_rows([[f"name{i}", "plain"] for i in range(100)])
+        table.add_row(["last", value])
+        csv_string = table.get_csv_string()
+        assert csv_string.index('""') > 1024
+
+        new_table = from_csv(io.StringIO(csv_string, newline=""))
+
+        assert new_table.rows[-1] == ["last", value]
+
     def test_csv_output(self, helper_table: PrettyTable) -> None:
         assert helper_table.get_csv_string(delimiter="\t", header=False) == (
             "1\tvalue 1\tvalue2\tvalue3\r\n"
