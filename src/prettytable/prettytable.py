@@ -3001,10 +3001,10 @@ class PrettyTable:
         # Headers
         if options["header"]:
             lines.append(" & ".join(wanted_fields) + r" \\")
-        if (options["border"] or options["preserve_internal_border"]) and options[
-            "hrules"
-        ] in [HRuleStyle.ALL, HRuleStyle.HEADER]:
-            lines.append(r"\hline")
+            if (options["border"] or options["preserve_internal_border"]) and options[
+                "hrules"
+            ] in [HRuleStyle.ALL, HRuleStyle.HEADER]:
+                lines.append(r"\hline")
 
         # Data
         rows = self._get_rows(options)
