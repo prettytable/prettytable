@@ -3136,6 +3136,9 @@ def from_csv(fp, field_names: Sequence[str] | None = None, **kwargs) -> PrettyTa
         table.field_names = [x.strip() for x in next(reader)]
 
     for row in reader:
+        # Skip blank lines, as csv.DictReader does
+        if not row:
+            continue
         table.add_row([x.strip() for x in row])
 
     return table

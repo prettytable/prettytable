@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib
+import io
 import sqlite3
 from collections.abc import Generator
 from math import e, pi, sqrt
@@ -2153,3 +2154,8 @@ class TestDeprecations:
             from prettytable import TableHandler
 
             TableHandler()
+
+
+def test_from_csv_skips_blank_lines() -> None:
+    table = prettytable.from_csv(io.StringIO("a,b\n1,2\n\n3,4\n\n"))
+    assert table.rows == [["1", "2"], ["3", "4"]]
