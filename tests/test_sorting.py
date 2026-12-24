@@ -26,6 +26,22 @@ class TestSorting:
             backward_lines.reverse()
             assert forward_lines == backward_lines
 
+    def test_sortby_ignores_other_columns_on_ties(self) -> None:
+        table = PrettyTable(["Owner", "Priority", "Job"])
+        table.add_rows(
+            [["Zoe", 2, "A"], [None, 1, "B"], ["Ana", 2, "C"], ["Bo", 1, "D"]]
+        )
+        table.sortby = "Priority"
+        forward = table.get_csv_string(fields=["Job"])
+        backward = table.get_csv_string(fields=["Job"], reversesort=True)
+        assert forward.splitlines() == ["Job", "B", "D", "A", "C"]
+        assert backward.splitlines() == ["Job", "A", "C", "B", "D"]
+
+    def test_sortby_equal_none_values(self) -> None:
+        table = PrettyTable(["Owner", "Priority"])
+        table.add_rows([["Zoe", None], ["Ana", None]])
+        assert table.get_string(sortby="Priority") == table.get_string()
+
     def test_sort_key(self, city_data: PrettyTable) -> None:
         # Test sorting by length of city name
         def key(vals: RowType) -> list[int]:
