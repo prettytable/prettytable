@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib
+import io
 import sqlite3
 from collections.abc import Generator
 from math import e, pi, sqrt
@@ -2171,3 +2172,8 @@ def test_constructor_end_matches_property_and_render_option(end: int) -> None:
     assert constructor.get_html_string() == render_table.get_html_string(end=end)
     assert constructor.get_csv_string() == render_table.get_csv_string(end=end)
     assert constructor.get_json_string() == render_table.get_json_string(end=end)
+
+
+def test_from_csv_skips_blank_lines() -> None:
+    table = prettytable.from_csv(io.StringIO("a,b\n1,2\n\n3,4\n\n"))
+    assert table.rows == [["1", "2"], ["3", "4"]]
