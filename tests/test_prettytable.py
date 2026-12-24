@@ -404,6 +404,14 @@ class TestAlignment:
         assert table.align["a"] == table.align["b"] == "r"
         assert table.valign == {"a": "t", "b": "m"}
 
+    def test_alignment_override_before_field_names(self) -> None:
+        table = PrettyTable(align={"a": "l"}, valign={"b": "m"})
+        table.align = "r"
+        table.valign = "b"
+        table.field_names = ["a", "b"]
+        assert table.align["a"] == table.align["b"] == "r"
+        assert table.valign == {"a": "b", "b": "b"}
+
     def test_rename_drops_stale_align_keys(self) -> None:
         table = PrettyTable()
         table.field_names = ["a", "b", "c"]
