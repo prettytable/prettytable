@@ -451,7 +451,9 @@ class PrettyTable:
             self._reversesort = kwargs["reversesort"]
         else:
             self._reversesort = False
-        self._sort_key = kwargs["sort_key"] or (lambda x: x)
+        # Compare only the selected field. A tuple lets equal values such as
+        # None tie without requiring them to support ordering.
+        self._sort_key = kwargs["sort_key"] or (lambda row: (row[0],))
         self._row_filter = kwargs["row_filter"] or (lambda x: True)
 
         if kwargs["escape_data"] in (True, False):
