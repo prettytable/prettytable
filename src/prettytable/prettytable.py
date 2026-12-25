@@ -2175,8 +2175,13 @@ class PrettyTable:
             sortindex = self._field_names.index(options["sortby"])
             # Decorate
             rows = [[row[sortindex]] + row for row in rows]
+            # None cannot be compared with other values, so keep rows with a
+            # missing sort value at the end in both sort directions
+            missing = [row for row in rows if row[0] is None]
+            rows = [row for row in rows if row[0] is not None]
             # Sort
             rows.sort(reverse=options["reversesort"], key=options["sort_key"])
+            rows += missing
             # Undecorate
             rows = [row[1:] for row in rows]
 
