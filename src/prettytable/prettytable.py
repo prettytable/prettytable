@@ -3112,6 +3112,7 @@ def from_csv(fp, field_names: Sequence[str] | None = None, **kwargs) -> PrettyTa
     fmtparams = {}
     for param in [
         "delimiter",
+        "dialect",
         "doublequote",
         "escapechar",
         "lineterminator",
