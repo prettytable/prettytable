@@ -146,3 +146,13 @@ class TestSorting:
 |   Perth   | 5386 |  1554769   |      869.4      |
 |  Brisbane | 5905 |  1857594   |      1146.4     |
 +-----------+------+------------+-----------------+""" == table.get_string().strip()
+
+    def test_sort_with_none_values(self) -> None:
+        table = PrettyTable(["Foo", "Bar"])
+        table.add_rows([[3, "charlie"], [None, "missing"], [1, "alpha"], [2, "bravo"]])
+        forward = table.get_string(sortby="Foo")
+        assert forward.index("alpha") < forward.index("bravo") < forward.index("charlie")
+        assert forward.index("missing") > forward.index("charlie")
+        backward = table.get_string(sortby="Foo", reversesort=True)
+        assert backward.index("charlie") < backward.index("bravo") < backward.index("alpha")
+        assert backward.index("missing") > backward.index("alpha")
