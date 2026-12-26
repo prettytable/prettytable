@@ -6,6 +6,15 @@ from prettytable import HRuleStyle, PrettyTable, from_html, from_html_one
 
 
 class TestHtmlConstructor:
+    def test_independent_widths(self) -> None:
+        first, second = from_html(
+            "<table><tr><td>a</td><td>b</td></tr></table>"
+            "<table><tr><th>name</th></tr><tr><td>Ada</td></tr></table>"
+        )
+        assert first.rows == [["a", "b"]]
+        assert second.field_names == ["name"]
+        assert second.rows == [["Ada"]]
+
     def test_html_and_back(self, city_data: PrettyTable) -> None:
         html_string = city_data.get_html_string()
         new_table = from_html(html_string)[0]
