@@ -129,9 +129,9 @@ with open("myfile.csv") as fp:
 #### Importing data from JSON
 
 Use `from_json()` to read a JSON string or bytes in PrettyTable's
-[default JSON format](#displaying-your-table-in-json). The first item in the array
-lists the column names in display order. Each remaining item is an object with a
-value for each column.
+[default JSON format](#displaying-your-table-in-json). The first item in the array lists
+the column names in display order. Each remaining item is an object with a value for
+each column.
 
 ```python
 from prettytable import from_json
@@ -752,9 +752,9 @@ table.
 
 ### Displaying your table in JSON
 
-Use `table.get_json_string()` to export the column names and rows as a JSON string
-that you can [read back with `from_json()`](#importing-data-from-json).
-Use `table.get_json_string(header=False)` if you only need an array of row objects.
+Use `table.get_json_string()` to export the column names and rows as a JSON string that
+you can [read back with `from_json()`](#importing-data-from-json). Use
+`table.get_json_string(header=False)` if you only need an array of row objects.
 
 ### Displaying your table in MediaWiki markup
 
