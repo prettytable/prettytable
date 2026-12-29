@@ -925,6 +925,26 @@ class TestSlicing:
             assert city in string
 
 
+    def test_slice_does_not_share_mutable_options(
+        self, city_data: PrettyTable
+    ) -> None:
+        table = city_data[0:2]
+        table.align["City name"] = "r"
+        table.attributes["class"] = "sliced"
+        assert city_data.align["City name"] == "c"
+        assert "class" not in city_data.attributes
+
+    def test_slice_format_callbacks_act_on_slice(self) -> None:
+        table = PrettyTable(["a"])
+        table.add_row([1])
+        table.float_format["a"] = ".2f"
+        sliced = table[0:1]
+        sliced.custom_format["a"] = lambda _field, value: str(value)
+        # The callback must clear the slice's float format, not the original's.
+        assert "a" not in sliced.float_format
+        assert table.float_format["a"] == ".2f"
+
+
 class TestRowFilter:
     EXPECTED_RESULT = """+-----------+------+------------+-----------------+
 | City name | Area | Population | Annual Rainfall |
