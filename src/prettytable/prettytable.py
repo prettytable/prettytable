@@ -400,6 +400,8 @@ class PrettyTable:
 
         self._valign: dict[str, str | None] = ObservableDict()
         self._valign.callback = self._valign_callback
+        self._align_default: AlignType = "c"
+        self._valign_default: VAlignType = "t"
 
         self._max_width: dict[str, int | None] = ObservableDict()
         self._max_width.callback = self._max_width_callback
@@ -871,7 +873,10 @@ class PrettyTable:
                     self._align.pop(old_name, None)
         elif self._align:
             for field_name in self._field_names:
-                self._align[field_name] = self._align[BASE_ALIGN_VALUE]
+                if field_name not in self._align:
+                    self._align[field_name] = self._align.get(
+                        BASE_ALIGN_VALUE, self._align_default
+                    )
         else:
             self.align = "c"
         if self._valign and old_names:
@@ -881,7 +886,9 @@ class PrettyTable:
                 if old_name not in val:
                     self._valign.pop(old_name, None)
         else:
-            self.valign = "t"
+            for field_name in self._field_names:
+                if field_name not in self._valign:
+                    self._valign[field_name] = self._valign_default
 
     def _align_callback(self, field_name, old_value, new_value):
         """Callback to call validators if dict attrs are modified.
@@ -907,6 +914,12 @@ class PrettyTable:
 
     @align.setter
     def align(self, val: AlignType | dict[str, AlignType] | None) -> None:
+        if isinstance(val, str):
+            self._align_default = val
+        elif not val:
+            self._align_default = "c"
+        if not self._field_names and hasattr(self, "_kwargs"):
+            self._kwargs["align"] = val
         if isinstance(val, str):
             if not self._field_names:
                 self._align = {BASE_ALIGN_VALUE: val}
@@ -946,6 +959,12 @@ class PrettyTable:
 
     @valign.setter
     def valign(self, val: VAlignType | dict[str, VAlignType] | None) -> None:
+        if isinstance(val, str):
+            self._valign_default = val
+        elif not val:
+            self._valign_default = "t"
+        if not self._field_names and hasattr(self, "_kwargs"):
+            self._kwargs["valign"] = val
         if not self._field_names:
             self._valign.clear()
         if isinstance(val, str):
