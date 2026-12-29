@@ -1307,6 +1307,25 @@ class TestFromDB:
         assert from_db_cursor(db_cursor) is None
 
 
+@pytest.mark.parametrize("out_format", ["csv", "json"])
+def test_field_selection_checks_do_not_scale_with_rows(
+    helper_table: PrettyTable, out_format: str
+) -> None:
+    class CountingFields(list[str]):
+        checks = 0
+
+        def __contains__(self, value: object) -> bool:
+            self.checks += 1
+            return super().__contains__(value)
+
+    fields = CountingFields(["Field 3", "Field 1", "Field 1"])
+    helper_table.get_formatted_string(out_format, fields=fields, end=1)
+    one_row_checks = fields.checks
+    fields.checks = 0
+    helper_table.get_formatted_string(out_format, fields=fields)
+    assert fields.checks == one_row_checks
+
+
 class TestCsvOutput:
     def test_csv_output(self, helper_table: PrettyTable) -> None:
         assert helper_table.get_csv_string(delimiter="\t", header=False) == (

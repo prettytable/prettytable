@@ -2610,6 +2610,7 @@ class PrettyTable:
         """
         import csv
         import io
+        from itertools import compress
 
         options = self._get_options(kwargs)
         csv_options = {
@@ -2627,13 +2628,11 @@ class PrettyTable:
                 csv_writer.writerow(self._field_names)
 
         rows = self._format_rows(self._get_rows(options))
-        if options["fields"]:
-            rows = [
-                [d for f, d in zip(self._field_names, row) if f in options["fields"]]
-                for row in rows
-            ]
-        for row in rows:
-            csv_writer.writerow(row)
+        if options["fields"] and rows:
+            selected = [f in options["fields"] for f in self._field_names]
+            csv_writer.writerows(compress(row, selected) for row in rows)
+        else:
+            csv_writer.writerows(rows)
 
         return csv_buffer.getvalue()
 
@@ -2650,6 +2649,7 @@ class PrettyTable:
         json.dumps keyword argument.
         """
         import json
+        from itertools import compress
 
         options = self._get_options(kwargs)
         json_options: dict[str, Any] = {
@@ -2668,10 +2668,10 @@ class PrettyTable:
             else:
                 objects.append(self.field_names)
         rows = self._get_rows(options)
-        if options["fields"]:
+        if options["fields"] and rows:
+            selected = [f in options["fields"] for f in self._field_names]
             objects.extend(
-                {f: d for f, d in zip(self._field_names, row) if f in options["fields"]}
-                for row in rows
+                dict(compress(zip(self._field_names, row), selected)) for row in rows
             )
         else:
             objects.extend(dict(zip(self._field_names, row)) for row in rows)
