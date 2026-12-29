@@ -539,10 +539,23 @@ class PrettyTable:
             raise AttributeError(name)
 
     def __getitem__(self, index: int | slice) -> PrettyTable:
+        import copy
+
         new = PrettyTable()
         new.field_names = self.field_names
         for attr in self._options:
-            setattr(new, f"_{attr}", getattr(self, f"_{attr}"))
+            value = getattr(self, f"_{attr}")
+            if isinstance(value, ObservableDict):
+                copied = ObservableDict(copy.deepcopy(dict(value)))
+                callback = value.callback
+                if getattr(callback, "__self__", None) is self:
+                    copied.callback = callback.__func__.__get__(new)
+                elif callback is not None:
+                    copied.callback = callback
+                value = copied
+            else:
+                value = copy.deepcopy(value)
+            setattr(new, f"_{attr}", value)
         if isinstance(index, slice):
             for row in self._rows[index]:
                 new.add_row(row)
