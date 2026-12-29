@@ -85,6 +85,20 @@ class TestLatexOutput:
             "\\end{tabular}"
         )
 
+    def test_preserve_internal_row_rules(self) -> None:
+        table = PrettyTable(["A"], border=False, preserve_internal_border=True)
+        table.add_rows([[1], [2], [3]])
+
+        assert table.get_latex_string(format=True, hrules=HRuleStyle.ALL, end=2) == (
+            "\\begin{tabular}{c}\r\n"
+            "A \\\\\r\n"
+            "\\hline\r\n"
+            "1 \\\\\r\n"
+            "\\hline\r\n"
+            "2 \\\\\r\n"
+            "\\end{tabular}"
+        )
+
     def test_internal_border_preserved_latex(self, helper_table: PrettyTable) -> None:
         helper_table.border = False
         helper_table.format = True
