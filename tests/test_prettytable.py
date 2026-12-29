@@ -924,10 +924,7 @@ class TestSlicing:
             assert isinstance(city, str)
             assert city in string
 
-
-    def test_slice_does_not_share_mutable_options(
-        self, city_data: PrettyTable
-    ) -> None:
+    def test_slice_does_not_share_mutable_options(self, city_data: PrettyTable) -> None:
         table = city_data[0:2]
         table.align["City name"] = "r"
         table.attributes["class"] = "sliced"
