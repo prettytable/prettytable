@@ -676,6 +676,11 @@ class PrettyTable:
             msg = "Field names must be unique"
             raise ValueError(msg)
 
+    def _validate_new_field_name(self, fieldname: str) -> None:
+        if fieldname in self._field_names:
+            msg = "Field names must be unique"
+            raise ValueError(msg)
+
     def _validate_none_format(self, val):
         try:
             if val is not None:
@@ -1927,6 +1932,7 @@ class PrettyTable:
             "m" for middle and "b" for bottom"""
 
         if len(self._rows) in (0, len(column)):
+            self._validate_new_field_name(fieldname)
             self._validate_align(align)
             self._validate_valign(valign)
             self._field_names.append(fieldname)
@@ -1948,6 +1954,7 @@ class PrettyTable:
         """Add an auto-incrementing index column to the table.
         Arguments:
         fieldname - name of the field to contain the new column of data"""
+        self._validate_new_field_name(fieldname)
         self._field_names.insert(0, fieldname)
         self._align[fieldname] = self._kwargs["align"] or "c"
         self._valign[fieldname] = self._kwargs["valign"] or "t"
