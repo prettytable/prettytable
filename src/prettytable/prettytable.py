@@ -2067,7 +2067,10 @@ class PrettyTable:
 
     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
         if options["header"] and options["use_header_width"]:
-            widths = [_get_size(field)[0] for field in self._field_names]
+            widths = [
+                _get_size(field.replace("|", r"\vert{}") if self._is_orgmode else field)[0]
+                for field in self._field_names
+            ]
         else:
             widths = len(self.field_names) * [0]
 
@@ -2211,6 +2214,10 @@ class PrettyTable:
     def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
         return [self._format_row(row) for row in rows]
 
+    @property
+    def _is_orgmode(self) -> bool:
+        return bool(self.__dict__.get("orgmode"))
+
     ##############################
     # PLAIN TEXT STRING METHODS  #
     ##############################
@@ -2281,6 +2288,11 @@ class PrettyTable:
 
         # Turn all data in all rows into Unicode, formatted as desired
         formatted_rows = self._format_rows(rows)
+        if self._is_orgmode:
+            formatted_rows = [
+                [value.replace("|", r"\vert{}") for value in row]
+                for row in formatted_rows
+            ]
 
         # Compute column widths
         self._compute_widths(formatted_rows, options)
@@ -2329,7 +2341,7 @@ class PrettyTable:
         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
             lines.append(self._stringify_hrule(options, where="bottom_"))
 
-        if "orgmode" in self.__dict__ and self.orgmode:
+        if self._is_orgmode:
             left_j_len = len(self.left_junction_char)
             right_j_len = len(self.right_junction_char)
             lines = [
@@ -2446,6 +2458,8 @@ class PrettyTable:
                 fieldname = field.lower()
             else:
                 fieldname = field
+            if self._is_orgmode:
+                fieldname = fieldname.replace("|", r"\vert{}")
             if _str_block_width(fieldname) > width:
                 fieldname = fieldname[:width]
             bits.append(
