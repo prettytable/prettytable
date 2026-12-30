@@ -886,6 +886,17 @@ class TestEmptyTable:
             print_empty=False
         )
 
+    def test_print_empty_after_filtering(self) -> None:
+        table = PrettyTable(["Status"], print_empty=False)
+        table.add_row(["closed"])
+
+        assert table.get_string(row_filter=lambda row: row[0] == "open") == ""
+        assert "closed" in table.get_string()
+
+    def test_print_empty_after_slicing(self, city_data: PrettyTable) -> None:
+        assert city_data.get_string(start=city_data.rowcount, print_empty=False) == ""
+        assert "City name" in city_data.get_string(start=city_data.rowcount)
+
     def test_interaction_with_border(self) -> None:
         table = PrettyTable()
         table.field_names = CITY_DATA_HEADER
