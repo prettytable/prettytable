@@ -2819,7 +2819,8 @@ class PrettyTable:
             elif options["hrules"] == HRuleStyle.FRAME:
                 open_tag.append(' frame="hsides"')
             elif options["hrules"] == HRuleStyle.ALL:
-                open_tag.append(' frame="hsides" rules="rows"')
+                frame = "box" if options["vrules"] == VRuleStyle.FRAME else "hsides"
+                open_tag.append(f' frame="{frame}" rules="rows"')
             elif options["vrules"] == VRuleStyle.FRAME:
                 open_tag.append(' frame="vsides"')
             elif options["vrules"] == VRuleStyle.ALL:
