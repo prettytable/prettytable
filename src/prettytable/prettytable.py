@@ -2068,7 +2068,9 @@ class PrettyTable:
     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
         if options["header"] and options["use_header_width"]:
             widths = [
-                _get_size(field.replace("|", r"\vert{}") if self._is_orgmode else field)[0]
+                _get_size(
+                    field.replace("|", r"\vert{}") if self._is_orgmode else field
+                )[0]
                 for field in self._field_names
             ]
         else:
