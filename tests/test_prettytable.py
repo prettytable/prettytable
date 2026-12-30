@@ -602,6 +602,25 @@ class TestBasic:
         city_data.title = "My table (75 characters wide) " + "=" * 45
         self._test_all_length_equal(city_data)
 
+    @pytest.mark.parametrize(
+        ("out_format", "format_html"),
+        [("text", False), ("html", False), ("html", True)],
+    )
+    @pytest.mark.parametrize("title", [None, ""])
+    def test_hide_title_for_one_render(
+        self, out_format: str, format_html: bool, title: str | None
+    ) -> None:
+        table = PrettyTable(["ID"])
+        table.add_row([1])
+        expected = table.get_formatted_string(out_format, format=format_html)
+        table.title = "A stored title wider than the table"
+
+        assert (
+            table.get_formatted_string(out_format, format=format_html, title=title)
+            == expected
+        )
+        assert table.title == "A stored title wider than the table"
+
     def test_multiline_title(self, city_data: PrettyTable) -> None:
         """A title with \\n should produce multiple bordered title lines."""
         city_data.title = "Line 1\nLine 2"

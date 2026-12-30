@@ -2287,7 +2287,7 @@ class PrettyTable:
         self._hrule = self._stringify_hrule(options)
 
         # Add title
-        title = options["title"] or self._title
+        title = options["title"]
         if title:
             if self._style != TableStyle.MARKDOWN:
                 lines.append(self._stringify_title(title, options))
@@ -2746,7 +2746,7 @@ class PrettyTable:
         lines.append("".join(open_tag))
 
         # Title
-        title = options["title"] or self._title
+        title = options["title"]
         if title:
             caption = escape(title).replace("\n", linebreak)
             lines.append(f"    <caption>{caption}</caption>")
@@ -2833,7 +2833,7 @@ class PrettyTable:
         lines.append("".join(open_tag))
 
         # Title
-        title = options["title"] or self._title
+        title = options["title"]
         if title:
             caption = escape(title).replace("\n", linebreak)
             lines.append(f"    <caption>{caption}</caption>")
