@@ -161,6 +161,12 @@ class TestColorTableRendering:
 
         assert expected == result
 
+    def test_suppressed_empty_table(self) -> None:
+        table = ColorTable(["Name"], theme=Themes.OCEAN)
+
+        assert table.get_string(print_empty=False) == ""
+        assert table.get_string(print_empty=True).endswith(RESET_CODE)
+
     def test_all_themes(self) -> None:
         """Tests rendering with all available themes"""
         table = ColorTable(
