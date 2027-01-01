@@ -1769,6 +1769,7 @@ class PrettyTable:
         self.header_horizontal_char = "="
 
     def _set_default_style(self) -> None:
+        self.orgmode = False
         self.header = True
         self.border = True
         self._hrules = HRuleStyle.FRAME
