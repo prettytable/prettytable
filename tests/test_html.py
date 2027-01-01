@@ -22,6 +22,15 @@ class TestHtmlConstructor:
         with pytest.raises(ValueError):
             from_html_one(html_string)
 
+    def test_duplicate_headers_with_existing_apostrophe(self) -> None:
+        html = (
+            "<table><tr><th>x'</th><th>x</th><th>x</th></tr>"
+            "<tr><td>1</td><td>2</td><td>3</td></tr></table>"
+        )
+        table = from_html_one(html)
+        assert table.field_names == ["x'", "x", "x''"]
+        assert table.rows == [["1", "2", "3"]]
+
     def test_html_ragged_row(self) -> None:
         """from_html() must not raise when a row has fewer cells than the header."""
         # Arrange
