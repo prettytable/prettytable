@@ -999,6 +999,25 @@ class TestFloatFormat:
         assert "002.72" in string
         assert "001.41" in string
 
+    @pytest.mark.parametrize("float_format", [".2f", {"Value": ".2f"}])
+    def test_trailing_f(self, float_pt: PrettyTable, float_format: Any) -> None:
+        # A trailing "f" passes validation, so don't print it after the value
+        float_pt.float_format = float_format
+        assert float_pt.get_string() == """
++----------+-------+
+| Constant | Value |
++----------+-------+
+|    Pi    |  3.14 |
+|    e     |  2.72 |
+| sqrt(2)  |  1.41 |
++----------+-------+
+""".strip()
+
+    def test_trailing_f_on_init(self) -> None:
+        table = PrettyTable(["Value"], float_format="06.2f")
+        table.add_row([pi])
+        assert table.get_csv_string() == "Value\r\n003.14\r\n"
+
 
 class TestColumnFormattingfromDict:
     def test_set_align_format(self, city_data: PrettyTable) -> None:
