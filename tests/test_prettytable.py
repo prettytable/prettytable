@@ -568,6 +568,22 @@ class TestBasic:
         with pytest.raises(ValueError):
             city_data.add_column("City name", ["Geelong", 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
+    def test_add_column_duplicate_name(self) -> None:
+        table = PrettyTable(["Total"])
+        table.add_row([42])
+        with pytest.raises(ValueError, match="Field names must be unique"):
+            table.add_column("Total", [17])
+        assert table.field_names == ["Total"]
+        assert table.rows == [[42]]
+
+    def test_add_autoindex_duplicate_name(self) -> None:
+        table = PrettyTable(["Index"])
+        table.add_row([42])
+        with pytest.raises(ValueError, match="Field names must be unique"):
+            table.add_autoindex()
+        assert table.field_names == ["Index"]
+        assert table.rows == [[42]]
+
     def _test_no_blank_lines(self, table: PrettyTable) -> None:
         string = table.get_string()
         lines = string.split("\n")
