@@ -2103,7 +2103,11 @@ class PrettyTable:
         # Are we exceeding max_table_width?
         if self._max_table_width:
             table_width = self._compute_table_width(options)
-            if table_width > self._max_table_width:
+            if len(widths) == 1 and options["border"]:
+                # A single column gets all the space between the two outer borders.
+                available = self._max_table_width - per_col_padding - 2
+                self._widths = [min(widths[0], max(1, available))]
+            elif table_width > self._max_table_width:
                 # Shrink widths in proportion
                 markup_chars = per_col_padding * len(widths) + len(widths) - 1
                 scale = (self._max_table_width - markup_chars) / (

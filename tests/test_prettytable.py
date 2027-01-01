@@ -1704,14 +1704,13 @@ class TestWidth:
         table.max_table_width = 5
         table.add_row([0])
 
-        # FIXME: Table is wider than table.max_table_width
-        assert table.get_string().strip() == """
-+----+
-| Fi |
-+----+
-| 0  |
-+----+
-""".strip()
+        assert table.get_string().splitlines() == [
+            "+---+",
+            "| F |",
+            "+---+",
+            "| 0 |",
+            "+---+",
+        ]
 
     def test_max_table_width_wide(self) -> None:
         table = PrettyTable()
