@@ -34,6 +34,7 @@ dependencies = [
 ]
 optional-dependencies.tests = [
   "pytest>=9",
+  "pytest-codspeed",
   "pytest-cov",
   "pytest-lazy-fixtures",
 ]
@@ -91,6 +92,7 @@ num_workers = 4
 [tool.pytest]
 filterwarnings = [
   "error",
+  "ignore:Python 3.16 is not officially supported by pytest-codspeed:RuntimeWarning",
 ]
 minversion = "9.0"
 testpaths = [ "tests" ]

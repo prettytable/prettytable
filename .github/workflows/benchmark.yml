@@ -1,0 +1,32 @@
+name: Benchmark
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions: {}
+
+env:
+  FORCE_COLOR: 1
+  PIP_DISABLE_PIP_VERSION_CHECK: 1
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+
+      - name: Install dependencies
+        run: pip install -e ".[tests]"
+
+      - name: Run benchmarks
+        uses: CodSpeedHQ/action@v5.8.0
+        with:
+          mode: simulation
+          run: pytest tests/test_benchmarks.py --codspeed
