@@ -2489,6 +2489,8 @@ class PrettyTable:
         for index, field, value, width in zip(
             range(len(row)), self._field_names, row, self._widths
         ):
+            if options["fields"] and field not in options["fields"]:
+                continue
             # Enforce max widths
             lines = value.split("\n")
             new_lines: list[str] = []
@@ -2509,7 +2511,14 @@ class PrettyTable:
             value = "\n".join(lines)
             row[index] = value
 
-        row_height = max(c.count("\n") for c in row) + 1
+        row_height = (
+            max(
+                c.count("\n")
+                for field, c in zip(self._field_names, row)
+                if not options["fields"] or field in options["fields"]
+            )
+            + 1
+        )
 
         bits: list[list[str]] = []
         lpad, rpad = self._get_padding_widths(options)
@@ -2522,6 +2531,8 @@ class PrettyTable:
                     bits[y].append(" ")
 
         for field, value, width in zip(self._field_names, row, self._widths):
+            if options["fields"] and field not in options["fields"]:
+                continue
             valign = self._valign[field]
             lines = value.split("\n")
             d_height = row_height - len(lines)
@@ -2538,9 +2549,6 @@ class PrettyTable:
                     lines = lines + [""] * d_height
 
             for y, line in enumerate(lines):
-                if options["fields"] and field not in options["fields"]:
-                    continue
-
                 bits[y].append(
                     " " * lpad
                     + self._justify(line, width, self._align[field])
