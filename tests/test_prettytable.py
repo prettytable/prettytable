@@ -390,6 +390,28 @@ class TestAlignment:
         with pytest.raises(ValueError):
             city_data.align = {"Population": "unexpected"}  # type: ignore[dict-item]
 
+    def test_deferred_field_names_keep_alignment(self) -> None:
+        table = PrettyTable(align={"a": "l"}, valign="b")
+        table.field_names = ["a", "b"]
+        assert table.align["a"] == "l"
+        assert table.align["b"] == "c"
+        assert table.valign == {"a": "b", "b": "b"}
+
+    def test_deferred_field_names_keep_partial_valign(self) -> None:
+        table = PrettyTable(valign={"b": "m"})
+        table.align = "r"
+        table.field_names = ["a", "b"]
+        assert table.align["a"] == table.align["b"] == "r"
+        assert table.valign == {"a": "t", "b": "m"}
+
+    def test_alignment_override_before_field_names(self) -> None:
+        table = PrettyTable(align={"a": "l"}, valign={"b": "m"})
+        table.align = "r"
+        table.valign = "b"
+        table.field_names = ["a", "b"]
+        assert table.align["a"] == table.align["b"] == "r"
+        assert table.valign == {"a": "b", "b": "b"}
+
     def test_rename_drops_stale_align_keys(self) -> None:
         table = PrettyTable()
         table.field_names = ["a", "b", "c"]
