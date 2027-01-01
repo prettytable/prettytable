@@ -2270,13 +2270,13 @@ class PrettyTable:
 
         lines: list[str] = []
 
-        # Don't think too hard about an empty table
-        # Is this the desired behaviour?  Maybe we should still print the header?
-        if self.rowcount == 0 and (not options["print_empty"] or not options["border"]):
+        if self.rowcount == 0 and not options["border"]:
             return ""
 
-        # Get the rows we need to print, taking into account slicing, sorting, etc.
         rows = self._get_rows(options)
+        if not rows and not options["print_empty"]:
+            return ""
+
         dividers = self._get_dividers(options)
 
         # Turn all data in all rows into Unicode, formatted as desired
