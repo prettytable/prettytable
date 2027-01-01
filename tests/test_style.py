@@ -745,3 +745,25 @@ def test_ansi_wrap_no_bleed():
     for line in result.split("\n"):
         if "\x1b[31m" in line:
             assert "\x1b[0m" in line
+
+
+def test_multiline_header() -> None:
+    table = PrettyTable(["name\n(b)", "col2"])
+    table.add_row(["x", "y"])
+
+    lines = table.get_string().splitlines()
+
+    assert len(lines) == 6
+    assert "(b)" in lines[2]
+    assert all(len(line) == len(lines[0]) for line in lines)
+
+
+def test_multiline_header_frame() -> None:
+    table = PrettyTable(["head\nline2"])
+    table.add_row(["x"])
+
+    lines = table.get_string().splitlines()
+
+    assert len(lines) == 6
+    assert "line2" in lines[2]
+    assert all(len(line) == len(lines[0]) for line in lines)
