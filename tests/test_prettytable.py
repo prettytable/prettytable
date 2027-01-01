@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import importlib
 import sqlite3
 from collections.abc import Generator
+from io import StringIO
 from math import e, pi, sqrt
 from typing import Any, ClassVar
 
@@ -17,6 +19,7 @@ from prettytable import (
     RowType,
     TableStyle,
     VRuleStyle,
+    from_csv,
     from_db_cursor,
 )
 
@@ -1305,6 +1308,15 @@ class TestFromDB:
     def test_non_select_cursor(self, db_cursor: sqlite3.Cursor) -> None:
         db_cursor.execute(f"INSERT INTO cities VALUES {tuple(CITY_DATA[0])}")
         assert from_db_cursor(db_cursor) is None
+
+
+def test_from_csv_uses_explicit_dialect() -> None:
+    class LiteralQuotes(csv.excel):
+        quoting = csv.QUOTE_NONE
+
+    table = from_csv(StringIO('name,value\n"literal",42\n'), dialect=LiteralQuotes)
+
+    assert table.rows == [['"literal"', "42"]]
 
 
 class TestCsvOutput:
