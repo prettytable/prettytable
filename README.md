@@ -126,6 +126,21 @@ with open("myfile.csv") as fp:
     mytable = from_csv(fp)
 ```
 
+#### Importing data from JSON
+
+Use `from_json()` to read a JSON string or bytes in PrettyTable's
+[default JSON format](#displaying-your-table-in-json). The first item in the array lists
+the column names in display order. Each remaining item is an object with a value for
+each column.
+
+```python
+from prettytable import from_json
+
+data = '[["City", "Area"], {"Area": 1295, "City": "Adelaide"}]'
+table = from_json(data)
+print(table)
+```
+
 #### Importing data from a database cursor
 
 If you have your table data in a database which you can access using a library which
@@ -737,9 +752,9 @@ table.
 
 ### Displaying your table in JSON
 
-PrettyTable will also print your tables in JSON, as a list of fields and an array of
-rows. Just like in ASCII form, you can actually get a string representation - just use
-`get_json_string()`.
+Use `table.get_json_string()` to export the column names and rows as a JSON string that
+you can [read back with `from_json()`](#importing-data-from-json). Use
+`table.get_json_string(header=False)` if you only need an array of row objects.
 
 ### Displaying your table in MediaWiki markup
 
