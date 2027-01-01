@@ -688,6 +688,37 @@ def test_table_unicode_width(
 
 
 @pytest.mark.parametrize(
+    ("field_name", "expected"),
+    [
+        ("城市東京", "城市"),
+        ("Cafe\u0301City", "Cafe\u0301"),
+        ("👩‍💻" * 4, "👩‍💻" * 2),
+        ("CityName", "City"),
+    ],
+)
+def test_truncate_header_by_display_width(field_name: str, expected: str) -> None:
+    table = PrettyTable([field_name], max_table_width=8)
+    table.add_row(["1"])
+
+    lines = table.get_string().splitlines()
+
+    assert lines[1] == f"| {expected} |"
+    assert {_str_block_width(line) for line in lines} == {8}
+    assert table.field_names == [field_name]
+
+
+def test_truncate_wide_header_preserves_alignment() -> None:
+    table = PrettyTable(["城市東京"], use_header_width=False)
+    table.align = "r"
+    table.add_row(["one"])
+
+    lines = table.get_string().splitlines()
+
+    assert lines[1] == "|  城 |"
+    assert {_str_block_width(line) for line in lines} == {7}
+
+
+@pytest.mark.parametrize(
     ["align", "expected_file"],
     [
         ("l", "table_align_left.txt"),
