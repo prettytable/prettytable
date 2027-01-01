@@ -74,6 +74,18 @@ class TestLatexOutput:
             "\\end{tabular}"
         )
 
+    def test_hidden_header_omits_header_rule(self, helper_table: PrettyTable) -> None:
+        result = helper_table.get_latex_string(
+            format=True, header=False, hrules=HRuleStyle.HEADER
+        )
+        assert r"\hline" not in result
+
+    def test_hidden_header_keeps_one_top_rule(self, helper_table: PrettyTable) -> None:
+        result = helper_table.get_latex_string(
+            format=True, header=False, hrules=HRuleStyle.ALL
+        )
+        assert result.splitlines().count(r"\hline") == len(helper_table.rows) + 1
+
     def test_latex_output_header(self, helper_table: PrettyTable) -> None:
         assert helper_table.get_latex_string(format=True, hrules=HRuleStyle.HEADER) == (
             "\\begin{tabular}{|c|c|c|c|}\r\n"
