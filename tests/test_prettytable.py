@@ -28,6 +28,17 @@ def test_version() -> None:
     assert prettytable.__version__[-1].isdigit()
 
 
+@pytest.mark.parametrize("vrules", [VRuleStyle.ALL, VRuleStyle.FRAME])
+def test_get_string_uses_per_call_vertical_char_for_rows(vrules: VRuleStyle) -> None:
+    table = PrettyTable(["A", "B"], vrules=vrules)
+    table.add_row(["alpha", "beta"])
+    expected = table.copy()
+    expected.vertical_char = "!"
+
+    assert table.get_string(vertical_char="!") == expected.get_string()
+    assert table.vertical_char == "|"
+
+
 # Australian capital city data example table
 CITY_DATA_HEADER = ["City name", "Area", "Population", "Annual Rainfall"]
 CITY_DATA = [

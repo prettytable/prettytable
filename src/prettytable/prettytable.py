@@ -2517,7 +2517,7 @@ class PrettyTable:
             bits.append([])
             if options["border"]:
                 if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
-                    bits[y].append(self.vertical_char)
+                    bits[y].append(options["vertical_char"])
                 else:
                     bits[y].append(" ")
 
@@ -2548,7 +2548,7 @@ class PrettyTable:
                 )
                 if options["border"] or options["preserve_internal_border"]:
                     if options["vrules"] == VRuleStyle.ALL:
-                        bits[y].append(self.vertical_char)
+                        bits[y].append(options["vertical_char"])
                     else:
                         bits[y].append(" ")
 
