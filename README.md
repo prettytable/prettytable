@@ -413,6 +413,9 @@ to get:
 If we want the most populated city to come _first_, we can also give a
 `reversesort=True` argument.
 
+By default, rows with equal values in the selected column keep their original order,
+even when `reversesort=True`.
+
 If you _always_ want your tables to be sorted in a certain way, you can make the setting
 long-term like this:
 
