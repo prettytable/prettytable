@@ -859,13 +859,17 @@ class PrettyTable:
         old_names = None
         if self._field_names:
             old_names = self._field_names[:]
+            # Initializing the new names may overwrite alignments we still need.
+            old_align = self._align.copy()
+            old_valign = self._valign.copy()
         self._field_names = val
 
         self._column_specific_args()
 
         if self._align and old_names:
             for old_name, new_name in zip(old_names, val):
-                self._align[new_name] = self._align[old_name]
+                if old_name in old_align:
+                    self._align[new_name] = old_align[old_name]
             for old_name in old_names:
                 if old_name not in val:
                     self._align.pop(old_name, None)
@@ -876,7 +880,8 @@ class PrettyTable:
             self.align = "c"
         if self._valign and old_names:
             for old_name, new_name in zip(old_names, val):
-                self._valign[new_name] = self._valign[old_name]
+                if old_name in old_valign:
+                    self._valign[new_name] = old_valign[old_name]
             for old_name in old_names:
                 if old_name not in val:
                     self._valign.pop(old_name, None)

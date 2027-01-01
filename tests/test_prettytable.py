@@ -411,6 +411,28 @@ class TestAlignment:
         assert "a" not in table._align
         assert "c" not in table._align
 
+    def test_rename_preserves_alignment_of_unchanged_field(self) -> None:
+        table = PrettyTable(["a", "b"])
+        table.align["a"] = "l"
+        table.valign["a"] = "b"
+        table.field_names = ["a", "c"]
+        assert table.align["a"] == "l"
+        assert table.valign["a"] == "b"
+
+    def test_swap_field_names_preserves_alignment_by_position(self) -> None:
+        table = PrettyTable(
+            ["a", "b"], align={"a": "l", "b": "r"}, valign={"a": "b", "b": "t"}
+        )
+        table.add_row(["a", "wide"])
+        table.add_row(["wide", "x\ny"])
+        before = table.get_string(header=False)
+        table.field_names = ["b", "a"]
+        assert table.get_string(header=False) == before
+        assert table.align["b"] == "l"
+        assert table.align["a"] == "r"
+        assert table.valign["b"] == "b"
+        assert table.valign["a"] == "t"
+
 
 class TestOptionOverride:
     """Make sure all options are properly overwritten by get_string."""
