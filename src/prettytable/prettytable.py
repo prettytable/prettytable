@@ -3009,12 +3009,15 @@ class PrettyTable:
         # Data
         rows = self._get_rows(options)
         formatted_rows = self._format_rows(rows)
-        for row in formatted_rows:
+        for row_number, row in enumerate(formatted_rows, start=1):
             wanted_data = [
                 d for f, d in zip(self._field_names, row) if f in wanted_fields
             ]
             lines.append(" & ".join(wanted_data) + r" \\")
-            if options["border"] and options["hrules"] == HRuleStyle.ALL:
+            if options["hrules"] == HRuleStyle.ALL and (
+                options["border"]
+                or (options["preserve_internal_border"] and row_number < len(rows))
+            ):
                 lines.append(r"\hline")
 
         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
