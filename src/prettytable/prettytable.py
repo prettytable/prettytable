@@ -1284,14 +1284,16 @@ class PrettyTable:
 
     @float_format.setter
     def float_format(self, val: str | dict[str, str] | None) -> None:
+        # Validation allows a trailing "f" (as in "{:.2f}"), but _format_value
+        # adds its own, so drop it here to avoid printing "3.14f"
         if isinstance(val, str):
             self._validate_option("float_format", val)
             for field in self._field_names:
-                self._float_format[field] = val
+                self._float_format[field] = val.rstrip("f")
         elif isinstance(val, dict) and val:
             for field, fval in val.items():
                 self._validate_option("float_format", fval)
-                self._float_format[field] = fval
+                self._float_format[field] = fval.rstrip("f")
         else:
             self._float_format.clear()
 
