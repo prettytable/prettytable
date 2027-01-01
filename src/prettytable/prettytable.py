@@ -2314,8 +2314,11 @@ class PrettyTable:
         # Add rows
         for row, divider in zip(formatted_rows[:-1], dividers[:-1]):
             lines.append(self._stringify_row(row, options, self._hrule))
-            if divider:
-                lines.append(self._stringify_hrule(options))
+            # With a border and all rules, _stringify_row already adds the divider.
+            if divider and not (
+                options["border"] and options["hrules"] == HRuleStyle.ALL
+            ):
+                lines.append(self._hrule)
         if formatted_rows:
             lines.append(
                 self._stringify_row(

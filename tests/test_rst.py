@@ -51,6 +51,23 @@ def test_rst_header_uses_equals(helper_table: PrettyTable) -> None:
     assert "-" in data_sep
 
 
+def test_rst_section_divider_uses_existing_rule() -> None:
+    table = PrettyTable(["Item"])
+    table.set_style(TableStyle.RST)
+    table.add_row(["A"], divider=True)
+    table.add_row(["B"])
+
+    assert table.get_string() == """
++------+
+| Item |
++======+
+|  A   |
++------+
+|  B   |
++------+
+""".strip()
+
+
 def test_rst_style_does_not_leak(helper_table: PrettyTable) -> None:
     # Arrange
     original = helper_table.get_string()
