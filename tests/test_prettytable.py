@@ -239,6 +239,18 @@ class TestBuildEquivalence:
 
 
 class TestDelete:
+    def test_clear_resets_column_selection_and_sorting(self) -> None:
+        table = PrettyTable(["rank", "name"], fields=["name"], sortby="rank")
+        table.add_row([1, "first"])
+        table.clear_rows()
+        assert table.fields == ["name"]
+        assert table.sortby == "rank"
+
+        table.clear()
+        table.field_names = ["product", "quantity"]
+        table.add_row(["cup", 2])
+        assert table.get_csv_string().splitlines() == ["product,quantity", "cup,2"]
+
     def test_delete_column(self, col_prettytable: PrettyTable) -> None:
         col_prettytable.del_column("Area")
 

@@ -1989,6 +1989,8 @@ class PrettyTable:
         self._dividers = []
         self._field_names = []
         self._widths = []
+        self._fields = None
+        self._sortby = None
 
     ##############################
     # MISC PUBLIC METHODS        #
