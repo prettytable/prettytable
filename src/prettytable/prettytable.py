@@ -1926,7 +1926,7 @@ class PrettyTable:
         valign - desired vertical alignment for new columns - "t" for top,
             "m" for middle and "b" for bottom"""
 
-        if len(self._rows) in (0, len(column)):
+        if not (self._field_names or self._rows) or len(column) == len(self._rows):
             self._validate_align(align)
             self._validate_valign(valign)
             self._field_names.append(fieldname)

@@ -564,6 +564,17 @@ class TestBasic:
         with pytest.raises(ValueError):
             table.add_row(["Geelong", 1, 308915, 123.1, 1])
 
+    def test_add_column_to_empty_table_with_fields(self) -> None:
+        table = PrettyTable(["Name"])
+        with pytest.raises(ValueError, match="Column length 1 does not match"):
+            table.add_column("Age", [30])
+
+        assert table.field_names == ["Name"]
+        assert table.rows == []
+        table.add_column("Age", [])
+        table.add_row(["Alice", 30])
+        assert table.rows == [["Alice", 30]]
+
     def test_add_column_invalid(self, city_data: PrettyTable) -> None:
         with pytest.raises(ValueError):
             city_data.add_column("City name", ["Geelong", 2, 3, 4, 5, 6, 7, 8, 9, 10])
