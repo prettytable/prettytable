@@ -2074,11 +2074,6 @@ class PrettyTable:
         for row in rows:
             for index, value in enumerate(row):
                 fieldname = self.field_names[index]
-                if (
-                    value == "None"
-                    and (none_val := self.none_format.get(fieldname)) is not None
-                ):
-                    value = none_val
                 if fieldname in self.max_width:
                     widths[index] = max(
                         widths[index],
@@ -2202,14 +2197,25 @@ class PrettyTable:
 
         return dividers
 
-    def _format_row(self, row: RowType) -> list[str]:
-        return [
-            self._format_value(field, value)
-            for (field, value) in zip(self._field_names, row)
-        ]
+    def _format_row(self, row: RowType, apply_none_format: bool = False) -> list[str]:
+        formatted = []
+        for field, value in zip(self._field_names, row):
+            text = self._format_value(field, value)
+            # Only a real None is replaced, not a cell whose text is "None"
+            if (
+                apply_none_format
+                and value is None
+                and text == "None"
+                and (none_val := self.none_format.get(field)) is not None
+            ):
+                text = none_val
+            formatted.append(text)
+        return formatted
 
-    def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
-        return [self._format_row(row) for row in rows]
+    def _format_rows(
+        self, rows: list[RowType], apply_none_format: bool = False
+    ) -> list[list[str]]:
+        return [self._format_row(row, apply_none_format) for row in rows]
 
     ##############################
     # PLAIN TEXT STRING METHODS  #
@@ -2280,7 +2286,7 @@ class PrettyTable:
         dividers = self._get_dividers(options)
 
         # Turn all data in all rows into Unicode, formatted as desired
-        formatted_rows = self._format_rows(rows)
+        formatted_rows = self._format_rows(rows, apply_none_format=True)
 
         # Compute column widths
         self._compute_widths(formatted_rows, options)
@@ -2493,11 +2499,6 @@ class PrettyTable:
             lines = value.split("\n")
             new_lines: list[str] = []
             for line in lines:
-                if (
-                    line == "None"
-                    and (none_val := self.none_format.get(field)) is not None
-                ):
-                    line = none_val
                 if _str_block_width(line) > width:
                     line = "\n".join(
                         wcwidth.wrap(
