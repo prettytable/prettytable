@@ -2035,7 +2035,10 @@ class PrettyTable:
         elif isinstance(value, float) and field in self._float_format:
             return (f"%{self._float_format[field]}f") % value
 
-        formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+        if field in self._custom_format:
+            value = self._custom_format[field](field, value)
+        else:
+            value = str(value)
         # PrettyTable is unaware of a terminal's tabstops, and it does not know at
         # what specific location of the screen it will be displayed, so it also cannot
         # calculate tabstop positions or width: A '\t' character is variable-width,
@@ -2048,7 +2051,7 @@ class PrettyTable:
         #
         # PrettyTable is "screen unaware", so it is best to alter tabstops to a fixed
         # width, to allow same-width display anywhere on the screen.
-        return formatter(field, value).expandtabs()
+        return value.expandtabs()
 
     def _compute_table_width(self, options) -> int:
         if options["vrules"] == VRuleStyle.FRAME:
@@ -2203,10 +2206,7 @@ class PrettyTable:
         return dividers
 
     def _format_row(self, row: RowType) -> list[str]:
-        return [
-            self._format_value(field, value)
-            for (field, value) in zip(self._field_names, row)
-        ]
+        return list(map(self._format_value, self._field_names, row))
 
     def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
         return [self._format_row(row) for row in rows]
@@ -2513,6 +2513,14 @@ class PrettyTable:
 
         bits: list[list[str]] = []
         lpad, rpad = self._get_padding_widths(options)
+        lpad_str = " " * lpad
+        rpad_str = " " * rpad
+        add_separator = options["border"] or options["preserve_internal_border"]
+        fields = options["fields"]
+        if options["vrules"] == VRuleStyle.ALL:
+            separator = self.vertical_char
+        else:
+            separator = " "
         for y in range(row_height):
             bits.append([])
             if options["border"]:
@@ -2537,20 +2545,14 @@ class PrettyTable:
                 else:
                     lines = lines + [""] * d_height
 
-            for y, line in enumerate(lines):
-                if options["fields"] and field not in options["fields"]:
-                    continue
+            if fields and field not in fields:
+                continue
 
-                bits[y].append(
-                    " " * lpad
-                    + self._justify(line, width, self._align[field])
-                    + " " * rpad
-                )
-                if options["border"] or options["preserve_internal_border"]:
-                    if options["vrules"] == VRuleStyle.ALL:
-                        bits[y].append(self.vertical_char)
-                    else:
-                        bits[y].append(" ")
+            align = self._align[field]
+            for y, line in enumerate(lines):
+                bits[y].append(lpad_str + self._justify(line, width, align) + rpad_str)
+                if add_separator:
+                    bits[y].append(separator)
 
         # If only preserve_internal_border is true, then we just appended
         # a vertical character at the end when we wanted a space
@@ -2772,17 +2774,18 @@ class PrettyTable:
         lines.append("    <tbody>")
         rows = self._get_rows(options)
         formatted_rows = self._format_rows(rows)
+        fields = options["fields"]
+        escape_data = options["escape_data"]
         for row in formatted_rows:
             lines.append("        <tr>")
             for field, datum in zip(self._field_names, row):
-                if options["fields"] and field not in options["fields"]:
+                if fields and field not in fields:
                     continue
-                if options["escape_data"]:
+                if escape_data:
                     datum = escape(datum)
 
-                lines.append(
-                    "            <td>{}</td>".format(datum.replace("\n", linebreak))
-                )
+                content = datum.replace("\n", linebreak)
+                lines.append(f"            <td>{content}</td>")
             lines.append("        </tr>")
         lines.append("    </tbody>")
         lines.append("</table>")
@@ -2870,24 +2873,26 @@ class PrettyTable:
             {"t": "top", "m": "middle", "b": "bottom"}[self._valign[field]]
             for field in self._field_names
         ]
+        td_tags = [
+            f'            <td style="'
+            f"padding-left: {lpad}em; "
+            f"padding-right: {rpad}em; "
+            f"text-align: {align}; "
+            f'vertical-align: {valign}">'
+            for align, valign in zip(aligns, valigns)
+        ]
+        fields = options["fields"]
+        escape_data = options["escape_data"]
         for row in formatted_rows:
             lines.append("        <tr>")
-            for field, datum, align, valign in zip(
-                self._field_names, row, aligns, valigns
-            ):
-                if options["fields"] and field not in options["fields"]:
+            for field, datum, td_tag in zip(self._field_names, row, td_tags):
+                if fields and field not in fields:
                     continue
-                if options["escape_data"]:
+                if escape_data:
                     datum = escape(datum)
 
                 content = datum.replace("\n", linebreak)
-                lines.append(
-                    f'            <td style="'
-                    f"padding-left: {lpad}em; "
-                    f"padding-right: {rpad}em; "
-                    f"text-align: {align}; "
-                    f'vertical-align: {valign}">{content}</td>'
-                )
+                lines.append(f"{td_tag}{content}</td>")
             lines.append("        </tr>")
         lines.append("    </tbody>")
         lines.append("</table>")
