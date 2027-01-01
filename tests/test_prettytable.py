@@ -1374,6 +1374,38 @@ def test_paginate(city_data: PrettyTable) -> None:
     assert "\n" in paginated
 
 
+def test_paginate_filtered_rows() -> None:
+    table = PrettyTable(["Value"])
+    table.add_rows([["skip"], ["keep"]])
+
+    result = table.paginate(page_length=1, row_filter=lambda row: row[0] == "keep")
+
+    assert result == table.get_string(start=1)
+
+
+def test_paginate_table_filter_with_slice() -> None:
+    table = PrettyTable(["Value"])
+    table.add_rows([[1], [2], [3], [4], [5], [6]])
+    table.row_filter = lambda row: row[0] % 2 == 0
+
+    result = table.paginate(page_length=1, start=1, end=5)
+
+    assert result.split("\f") == [
+        table.get_string(start=1, end=2),
+        table.get_string(start=2),
+    ]
+
+
+def test_paginate_filter_after_slice() -> None:
+    table = PrettyTable(["Value"], oldsortslice=True)
+    table.add_rows([["skip"], ["keep"]])
+    table.row_filter = lambda row: row[0] == "keep"
+
+    result = table.paginate(page_length=1)
+
+    assert result.split("\f") == [table.get_string(end=1), table.get_string(start=1)]
+
+
 def test_autoindex(city_data: PrettyTable) -> None:
     """Testing that a table with a custom index row is
     equal to the one produced by the function
