@@ -602,6 +602,16 @@ class TestBasic:
         city_data.title = "My table (75 characters wide) " + "=" * 45
         self._test_all_length_equal(city_data)
 
+    def test_title_set_to_none_removes_title(self, city_data: PrettyTable) -> None:
+        """Setting the title to None should remove it, not render the text 'None'."""
+        no_title = city_data.get_string()
+        city_data.title = "My table"
+        assert "My table" in city_data.get_string()
+        city_data.title = None
+        assert city_data.title is None
+        assert city_data.get_string() == no_title
+        assert "None" not in city_data.get_html_string()
+
     def test_multiline_title(self, city_data: PrettyTable) -> None:
         """A title with \\n should produce multiple bordered title lines."""
         city_data.title = "Line 1\nLine 2"

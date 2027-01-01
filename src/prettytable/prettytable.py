@@ -1062,8 +1062,8 @@ class PrettyTable:
         return self._title
 
     @title.setter
-    def title(self, val: str) -> None:
-        self._title = str(val)
+    def title(self, val: str | None) -> None:
+        self._title = None if val is None else str(val)
 
     @property
     def start(self) -> int:
