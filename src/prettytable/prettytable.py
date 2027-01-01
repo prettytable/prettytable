@@ -859,6 +859,8 @@ class PrettyTable:
         old_names = None
         if self._field_names:
             old_names = self._field_names[:]
+            if self._sortby is not None and self._sortby in old_names:
+                self._sortby = val[old_names.index(self._sortby)]
         self._field_names = val
 
         self._column_specific_args()

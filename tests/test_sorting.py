@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from test_prettytable import CITY_DATA, CITY_DATA_HEADER
 
 from prettytable import PrettyTable, RowType
@@ -13,6 +14,18 @@ class TestSorting:
             city_data.sortby = field
             new = city_data.get_string()
             assert new != old
+
+    @pytest.mark.parametrize("names", [["name", "position"], ["rank", "name"]])
+    def test_sortby_follows_renamed_column(self, names: list[str]) -> None:
+        table = PrettyTable(["name", "rank"], sortby="rank")
+        table.add_rows([["apple", 2], ["banana", 1]])
+
+        table.field_names = names
+
+        output = table.get_string()
+        assert output.index("banana") < output.index("apple")
+        assert output == table.get_string(sortby=names[1])
+        assert table.sortby == names[1]
 
     def test_reverse_sort(self, city_data: PrettyTable) -> None:
         for field in city_data.field_names:
