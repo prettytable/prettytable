@@ -98,3 +98,11 @@ class TestLatexOutput:
             "7 & value 7 & value8 & value9 \\\\\r\n"
             "\\end{tabular}"
         )
+
+    def test_latex_output_vrule_on_init(self) -> None:
+        table = PrettyTable(["Field 1", "Field 2"], vrules=VRuleStyle.FRAME)
+        table.add_row(["123", "456"])
+        assert (
+            table.get_latex_string(format=True).splitlines()[0]
+            == r"\begin{tabular}{|cc|}"
+        )
