@@ -745,3 +745,12 @@ def test_ansi_wrap_no_bleed():
     for line in result.split("\n"):
         if "\x1b[31m" in line:
             assert "\x1b[0m" in line
+
+
+def test_orgmode_pipe_in_cells_is_escaped():
+    table = PrettyTable(["x|y", "z"])
+    table.add_row(["a|b", "c"])
+    table.set_style(TableStyle.ORGMODE)
+    result = table.get_string()
+    assert r"x\vert{}y" in result
+    assert r"a\vert{}b" in result
