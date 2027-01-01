@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from prettytable import HRuleStyle, PrettyTable, from_html, from_html_one
+from prettytable import HRuleStyle, PrettyTable, VRuleStyle, from_html, from_html_one
 
 
 class TestHtmlConstructor:
@@ -38,6 +38,18 @@ class TestHtmlConstructor:
 
 
 class TestHtmlOutput:
+    @pytest.mark.parametrize(
+        ("vrules", "frame"),
+        [(VRuleStyle.FRAME, "box"), (VRuleStyle.NONE, "hsides")],
+    )
+    def test_html_frame_with_all_horizontal_rules(
+        self, helper_table: PrettyTable, vrules: VRuleStyle, frame: str
+    ) -> None:
+        html = helper_table.get_html_string(
+            format=True, hrules=HRuleStyle.ALL, vrules=vrules
+        )
+        assert html.splitlines()[0] == f'<table frame="{frame}" rules="rows">'
+
     def test_html_output(self, helper_table: PrettyTable) -> None:
         result = helper_table.get_html_string()
         assert result.strip() == """
