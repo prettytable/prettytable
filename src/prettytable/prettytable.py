@@ -3142,10 +3142,14 @@ def from_csv(fp, field_names: Sequence[str] | None = None, **kwargs) -> PrettyTa
 
 
 def from_db_cursor(cursor: Any, **kwargs) -> PrettyTable | None:
+    from collections.abc import Mapping
+
     if cursor.description:
         table = PrettyTable(**kwargs)
         table.field_names = [col[0] for col in cursor.description]
         for row in cursor.fetchall():
+            if isinstance(row, Mapping):
+                row = [row[name] for name in table.field_names]
             table.add_row(row)
         return table
     return None
