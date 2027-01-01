@@ -1604,6 +1604,19 @@ class TestBreakOnHyphens:
 
 
 class TestWidth:
+    @pytest.mark.parametrize("option,width", [("max_width", 3), ("min_width", 12)])
+    @pytest.mark.parametrize("per_column", [False, True])
+    def test_per_call_width(self, option: str, width: int, per_column: bool) -> None:
+        table = PrettyTable(["x", "y"])
+        table.add_row(["abcdefgh", "ijklmno"])
+        original = table.get_string()
+        value = {"x": width} if per_column else width
+        rendered = table.get_string(**{option: value})
+        assert table.get_string() == original
+        setattr(table, option, value)
+        assert rendered == table.get_string()
+        assert rendered != original
+
     colored = "\033[31mC\033[32mO\033[31mL\033[32mO\033[31mR\033[32mE\033[31mD\033[0m"
 
     def test_color(self) -> None:
