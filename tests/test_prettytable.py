@@ -955,6 +955,34 @@ class TestRowFilter:
         assert self.EXPECTED_RESULT == table.get_string().strip()
 
 
+@pytest.mark.parametrize(
+    ("option", "spec", "value", "expected"),
+    [
+        ("int_format", "+", 7, "+7"),
+        ("int_format", "+04", -7, "-007"),
+        ("float_format", "+.0", 7.0, "+7"),
+        ("float_format", "+06.2", 7.0, "+07.00"),
+        ("float_format", "+", 0.0, "+0.000000"),
+    ],
+)
+def test_explicit_sign(option: str, spec: str, value: float, expected: str) -> None:
+    table = PrettyTable(["Value"])
+    setattr(table, option, spec)
+    table.add_row([value])
+
+    assert table.get_string(header=False, border=False).strip() == expected
+
+
+@pytest.mark.parametrize(
+    ("option", "spec"),
+    [("int_format", "4+"), ("float_format", ".+2")],
+)
+def test_misplaced_sign(option: str, spec: str) -> None:
+    table = PrettyTable(["Value"])
+    with pytest.raises(ValueError, match=option):
+        setattr(table, option, spec)
+
+
 @pytest.fixture(scope="function")
 def float_pt() -> PrettyTable:
     table = PrettyTable(["Constant", "Value"])

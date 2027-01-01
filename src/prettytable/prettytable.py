@@ -720,20 +720,20 @@ class PrettyTable:
             raise ValueError(msg)
 
     def _validate_int_format(self, name, val):
-        if val == "":
-            return
         try:
             assert isinstance(val, str)
-            assert val.isdigit()
+            width = val.removeprefix("+")
+            assert width == "" or width.isdigit()
         except AssertionError:
             msg = f"Invalid value for {name}. Must be an integer format string."
             raise ValueError(msg)
 
     def _validate_float_format(self, name, val):
-        if val == "":
-            return
         try:
             assert isinstance(val, str)
+            val = val.removeprefix("+")
+            if val == "":
+                return
             assert "." in val
             bits = val.split(".")
             assert len(bits) <= 2
