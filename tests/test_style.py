@@ -472,6 +472,21 @@ Table Caption
         table.align["r"] = table.align["Align right"] = "r"
         assert table.get_string().strip() == expected.strip()
 
+    def test_markdown_empty_table(self) -> None:
+        table = PrettyTable(["", "id", "r"])
+        table.set_style(TableStyle.MARKDOWN)
+        table.align[""] = "l"
+        table.align["r"] = "r"
+
+        assert table.get_string() == "|   |  id | r |\n| :-| :-: |-: |"
+
+    def test_markdown_empty_slice(self) -> None:
+        table = PrettyTable(["x"])
+        table.set_style(TableStyle.MARKDOWN)
+        table.add_row([12345])
+
+        assert table.get_string(start=1) == "|  x  |\n| :-: |"
+
 
 @pytest.fixture
 def japanese_pretty_table() -> PrettyTable:

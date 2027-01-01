@@ -2089,13 +2089,11 @@ class PrettyTable:
                 if fieldname in self.min_width:
                     widths[index] = max(widths[index], self.min_width[fieldname])
 
-                if self._style == TableStyle.MARKDOWN:
-                    # Markdown needs at least one hyphen in the divider
-                    if self._align[fieldname] in ("l", "r"):
-                        min_width = 1
-                    else:  # "c"
-                        min_width = 3
-                    widths[index] = max(min_width, widths[index])
+        # Markdown dividers need at least one hyphen even when no rows are shown.
+        if self._style == TableStyle.MARKDOWN:
+            for index, fieldname in enumerate(self._field_names):
+                min_width = 3 if self._align[fieldname] == "c" else 1
+                widths[index] = max(min_width, widths[index])
 
         self._widths = widths
 
