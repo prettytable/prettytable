@@ -3182,6 +3182,9 @@ def _make_table_handler():
         def handle_starttag(
             self, tag: str, attrs: list[tuple[str, str | None]]
         ) -> None:
+            if tag == "br" and self.active in ("th", "td"):
+                self.last_content += "\n"
+                return
             self.active = tag
             if tag == "th":
                 self.is_last_row_header = True
@@ -3190,6 +3193,9 @@ def _make_table_handler():
                     self.colspan = int(value)  # type: ignore[arg-type]
 
         def handle_endtag(self, tag: str) -> None:
+            if tag == "br":
+                # HTMLParser also calls handle_endtag for <br/>.
+                return
             if tag in ["th", "td"]:
                 stripped_content = self.last_content.strip()
                 self.last_row.append(stripped_content)
