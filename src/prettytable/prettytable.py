@@ -3294,8 +3294,9 @@ def from_mediawiki(wiki_text: str, **kwargs) -> PrettyTable:
     """
     lines = wiki_text.strip().split("\n")
     table = PrettyTable(**kwargs)
-    header = None
-    rows = []
+    header: list[str] = []
+    rows: list[list[str]] = []
+    current: list[str] = []
     inside_table = False
     for line in lines:
         line = line.strip()
@@ -3307,19 +3308,27 @@ def from_mediawiki(wiki_text: str, **kwargs) -> PrettyTable:
         if not inside_table:
             continue
         if line.startswith("|-"):
+            current = []
             continue
         if line.startswith("|+"):
             continue
         if line.startswith("!"):
-            header = [cell.strip() for cell in line[1:].split("!!")]
-            table.field_names = header
+            if current is not header:
+                header = []
+                current = header
+            header.extend(cell.strip() for cell in line[1:].split("!!"))
             continue
         if line.startswith("|"):
             row_data = [cell.strip() for cell in line[1:].split("||")]
-            rows.append(row_data)
+            # Keep accepting complete rows without explicit row separators.
+            if not current or len(current) == len(header):
+                current = []
+                rows.append(current)
+            current.extend(row_data)
             continue
 
     if header:
+        table.field_names = header
         for row in rows:
             if len(row) != len(header):
                 error_message = "Row length mismatch between header and body."
