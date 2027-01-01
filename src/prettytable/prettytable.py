@@ -3177,13 +3177,16 @@ def _make_table_handler():
             self.active: str | None = None
             self.last_content = ""
             self.is_last_row_header = False
+            self.in_table_body = False
             self.colspan = 0
 
         def handle_starttag(
             self, tag: str, attrs: list[tuple[str, str | None]]
         ) -> None:
             self.active = tag
-            if tag == "th":
+            if tag == "tbody":
+                self.in_table_body = True
+            elif tag == "th" and not self.in_table_body:
                 self.is_last_row_header = True
             for key, value in attrs:
                 if key == "colspan":
@@ -3203,6 +3206,8 @@ def _make_table_handler():
                 self.max_row_width = max(self.max_row_width, len(self.last_row))
                 self.last_row = []
                 self.is_last_row_header = False
+            if tag in ("tbody", "table"):
+                self.in_table_body = False
             if tag == "table":
                 table = self.generate_table(self.rows)
                 self.tables.append(table)

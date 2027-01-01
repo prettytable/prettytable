@@ -22,6 +22,16 @@ class TestHtmlConstructor:
         with pytest.raises(ValueError):
             from_html_one(html_string)
 
+    def test_html_body_row_headers(self) -> None:
+        table = from_html_one(
+            "<table><thead><tr><th></th><th>city</th></tr></thead>"
+            "<tbody><tr><th>0</th><td>Adelaide</td></tr>"
+            "<tr><th>1</th><td>Perth</td></tr></tbody></table>"
+        )
+
+        assert table.field_names == ["", "city"]
+        assert table.rows == [["0", "Adelaide"], ["1", "Perth"]]
+
     def test_html_ragged_row(self) -> None:
         """from_html() must not raise when a row has fewer cells than the header."""
         # Arrange
