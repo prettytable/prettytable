@@ -199,11 +199,10 @@ class ObservableDict(dict[str, Any]):
 
 
 @lru_cache
-def _get_size(text: str) -> tuple[int, int]:
-    lines = text.split("\n")
-    height = len(lines)
-    width = max(_str_block_width(line) for line in lines)
-    return width, height
+def _get_width(text: str) -> int:
+    if "\n" not in text:
+        return _str_block_width(text)
+    return max(_str_block_width(line) for line in text.split("\n"))
 
 
 class PrettyTable:
@@ -2067,7 +2066,7 @@ class PrettyTable:
 
     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
         if options["header"] and options["use_header_width"]:
-            widths = [_get_size(field)[0] for field in self._field_names]
+            widths = [_get_width(field) for field in self._field_names]
         else:
             widths = len(self.field_names) * [0]
 
@@ -2082,10 +2081,10 @@ class PrettyTable:
                 if fieldname in self.max_width:
                     widths[index] = max(
                         widths[index],
-                        min(_get_size(value)[0], self.max_width[fieldname]),
+                        min(_get_width(value), self.max_width[fieldname]),
                     )
                 else:
-                    widths[index] = max(widths[index], _get_size(value)[0])
+                    widths[index] = max(widths[index], _get_width(value))
                 if fieldname in self.min_width:
                     widths[index] = max(widths[index], self.min_width[fieldname])
 
