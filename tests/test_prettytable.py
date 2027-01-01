@@ -411,6 +411,24 @@ class TestAlignment:
         assert "a" not in table._align
         assert "c" not in table._align
 
+    def test_field_names_append_registers_new_field(self) -> None:
+        # Mutating the returned list bypasses the field_names setter;
+        # the new field must still get align/valign entries (#209).
+        table = PrettyTable()
+        table.field_names = ["x"]
+        table.field_names.append("y (h=0.1)")
+        table.add_row([1, 2])
+        assert "y (h=0.1)" in table._align
+        assert "y (h=0.1)" in table._valign
+        assert "y (h=0.1)" in table.get_string()
+
+    def test_field_names_append_inherits_alignment(self) -> None:
+        table = PrettyTable()
+        table.field_names = ["a"]
+        table.align = "l"
+        table.field_names.append("b")
+        assert table.align["b"] == "l"
+
 
 class TestOptionOverride:
     """Make sure all options are properly overwritten by get_string."""

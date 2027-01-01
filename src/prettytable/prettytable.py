@@ -198,6 +198,86 @@ class ObservableDict(dict[str, Any]):
         return new
 
 
+class _FieldNamesList(list):  # type: ignore[type-arg]
+    """A list of field names that keeps the owning table in sync.
+
+    Mutating the list returned by ``PrettyTable.field_names`` (for example
+    with ``append``) bypasses the property setter, so the per-field option
+    dictionaries would miss the new names and rendering would fail with a
+    KeyError. This subclass notifies the table after every mutation.
+    """
+
+    def __init__(self, table: PrettyTable, iterable: Any = ()) -> None:
+        super().__init__(str(x) for x in iterable)
+        self._table = table
+
+    def _notify(self, old: list, renamed: dict | None = None) -> None:  # type: ignore[type-arg]
+        table = getattr(self, "_table", None)
+        if table is not None:
+            try:
+                table._sync_field_names(old, renamed)
+            except AttributeError:
+                # The table is still being constructed (for example by
+                # copy.deepcopy); its option dicts are not in place yet
+                # and will be restored wholesale, so there is nothing
+                # to sync.
+                pass
+
+    def append(self, name: Any) -> None:
+        old = list(self)
+        super().append(str(name))
+        self._notify(old)
+
+    def extend(self, names: Any) -> None:
+        old = list(self)
+        super().extend(str(x) for x in names)
+        self._notify(old)
+
+    def insert(self, index: Any, name: Any) -> None:
+        old = list(self)
+        super().insert(index, str(name))
+        self._notify(old)
+
+    def __iadd__(self, names: Any) -> Any:
+        old = list(self)
+        result = super().__iadd__([str(x) for x in names])
+        self._notify(old)
+        return result
+
+    def __setitem__(self, index: Any, name: Any) -> None:
+        old = list(self)
+        if isinstance(index, slice):
+            value = [str(x) for x in name]
+            super().__setitem__(index, value)
+            renamed = dict(zip(old[index], value))
+        else:
+            value = str(name)
+            super().__setitem__(index, value)
+            renamed = {old[index]: value}
+        self._notify(old, renamed)
+
+    def __delitem__(self, index: Any) -> None:
+        old = list(self)
+        super().__delitem__(index)
+        self._notify(old)
+
+    def pop(self, index: Any = -1) -> Any:
+        old = list(self)
+        result = super().pop(index)
+        self._notify(old)
+        return result
+
+    def remove(self, name: Any) -> None:
+        old = list(self)
+        super().remove(name)
+        self._notify(old)
+
+    def clear(self) -> None:
+        old = list(self)
+        super().clear()
+        self._notify(old)
+
+
 @lru_cache
 def _get_size(text: str) -> tuple[int, int]:
     lines = text.split("\n")
@@ -324,7 +404,7 @@ class PrettyTable:
         self.encoding = kwargs.get("encoding", "UTF-8")
 
         # Data
-        self._field_names: list[str] = []
+        self._field_names: list[str] = _FieldNamesList(self)
         self._rows: list[RowType] = []
         self._dividers: list[bool] = []
         self._style = None
@@ -843,6 +923,60 @@ class PrettyTable:
         else:
             self._none_format.clear()
 
+    def _sync_field_names(
+        self,
+        old_names: list[str],
+        renamed: dict[str, str] | None = None,
+    ) -> None:
+        """Sync per-field options after field_names was mutated in place.
+
+        Called by _FieldNamesList when the list returned by the field_names
+        property is mutated directly, which bypasses the property setter.
+        New names get the alignment of the existing fields, removed names
+        are dropped, and renamed names keep their options.
+        """
+        new_names = list(self._field_names)
+        align = getattr(self, "_align", None)
+        if align is not None:
+            if renamed:
+                for old_name, new_name in renamed.items():
+                    if (
+                        old_name != new_name
+                        and old_name in align
+                        and new_name not in align
+                    ):
+                        align[new_name] = align[old_name]
+            default_align = next(
+                (align[name] for name in old_names if name in align),
+                align.get(BASE_ALIGN_VALUE, "c"),
+            )
+            for name in new_names:
+                if name not in align:
+                    align[name] = default_align
+            for name in old_names:
+                if name not in new_names:
+                    align.pop(name, None)
+        valign = getattr(self, "_valign", None)
+        if valign is not None:
+            if renamed:
+                for old_name, new_name in renamed.items():
+                    if (
+                        old_name != new_name
+                        and old_name in valign
+                        and new_name not in valign
+                    ):
+                        valign[new_name] = valign[old_name]
+            default_valign = next(
+                (valign[name] for name in old_names if name in valign),
+                "t",
+            )
+            for name in new_names:
+                if name not in valign:
+                    valign[name] = default_valign
+            for name in old_names:
+                if name not in new_names:
+                    valign.pop(name, None)
+
     @property
     def field_names(self) -> list[str]:
         """List or tuple of field names
@@ -859,7 +993,7 @@ class PrettyTable:
         old_names = None
         if self._field_names:
             old_names = self._field_names[:]
-        self._field_names = val
+        self._field_names = _FieldNamesList(self, val)
 
         self._column_specific_args()
 
@@ -1987,7 +2121,7 @@ class PrettyTable:
 
         self._rows = []
         self._dividers = []
-        self._field_names = []
+        self._field_names = _FieldNamesList(self)
         self._widths = []
 
     ##############################
